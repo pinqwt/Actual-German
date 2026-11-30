@@ -113,7 +113,7 @@
     // 12-services sits BEFORE 11-ui-polish deliberately: the polish layer has
     // to load last (see code/css/11-ui-polish.css), so load order here is not
     // file-number order.
-    ['01-base','02-sections','03-cart-features-contact','04-footer','05-responsive','06-lang-rtl','07-modals','08-account-auth','09-widgets','12-services','11-ui-polish','20-redesign','30-v3'].forEach(function(f) {
+    ['01-base','02-sections','03-cart-features-contact','04-footer','05-responsive','06-lang-rtl','07-modals','08-account-auth','09-widgets','12-services','11-ui-polish','20-redesign','30-v3','40-special'].forEach(function(f) {
       var l = document.createElement('link');
       l.rel = 'stylesheet';
       l.href = 'code/css/' + f + '.css?v=' + v;
@@ -135,12 +135,14 @@
     <link rel="stylesheet" href="code/css/11-ui-polish.css" />
     <link rel="stylesheet" href="code/css/20-redesign.css" />
     <link rel="stylesheet" href="code/css/30-v3.css" />
+    <link rel="stylesheet" href="code/css/40-special.css" />
   </noscript>
   <!-- Opens the connection to these origins early (DNS + TLS), in parallel
        with everything else, instead of waiting until the stylesheet
        requests below discover them — shaves real time off the
        render-blocking critical path for both. -->
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- Every product, price, photo and setting on the page comes from this
@@ -164,6 +166,9 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
         integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous"
         media="print" onload="this.media='all';this.onload=null" />
+  <!-- New type (2026-11-30): Clash Display + Satoshi from Fontshare (free for commercial use), see code/css/40-special.css. Barlow/Inter stay as the fallback stack. -->
+  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet" />
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <!-- Cairo is the Arabic face, and the Arabic toggle is currently disabled on
        purpose (see CLAUDE.md — ARABIC_ENABLED in js/04-i18n-order.js and the
@@ -1100,7 +1105,7 @@
     var v = '';
     try { v = localStorage.getItem('expert_asset_v') || ''; } catch(e) {}
     v = /^[0-9]+$/.test(v) ? v : '202608170500';
-    ['01-config-data','02-catalog-render','03-product-cart-checkout','04-i18n-order','05-accounts','06-features','07-subscribe','09-services','10-redesign','30-v3'].forEach(function(f) {
+    ['01-config-data','02-catalog-render','03-product-cart-checkout','04-i18n-order','05-accounts','06-features','07-subscribe','09-services','10-redesign','30-v3','40-special'].forEach(function(f) {
       var s = document.createElement('script');
       s.src = 'code/js/' + f + '.js?v=' + v;
       s.async = false;

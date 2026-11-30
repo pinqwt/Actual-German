@@ -1,0 +1,88 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   "SPECIAL" LAYER (2026-11-30, owner: "add the 3d things and 21.dev and new
+   fonts, make it look special"). Loaded after 30-v3.css; everything under
+   body.v3 and written to be removed by deleting this file + 40-special.js
+   + the Fontshare <link> in index.html.
+
+   Fonts: Clash Display (headlines) and Satoshi (text), both Fontshare, both
+   free for commercial use. IBM Plex Mono stays for part numbers. This
+   REPLACES Barlow Condensed / Inter that the workshop look used; the grey +
+   red palette, 3px corners and hazard stripes are unchanged.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+body.v3 {
+  --fx-display: 'Clash Display', 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --fx-body: 'Satoshi', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --rd-display: var(--fx-display); --font-display: var(--fx-display);
+  font-family: var(--fx-body);
+}
+/* Clash sets very narrow word gaps in capitals; open them so "SPARE PARTS" doesn't read "SPAREPARTS". */
+.v3 .v3-title, .v3 .rd-h2, .v3 .v3-h2, .v3 #services .section-header h2, .v3 .rd-faq h3, .v3 .svc-list-head h3, .v3 .rd-finder-head h3, .v3 .svc-cta-txt h3, .v3 .v3-pn, .v3 .v3-car-name, .v3 .rd-wordmark b, .v3 #nav a { word-spacing: .14em; }
+.v3 .rd-btn, .v3 .v3-btn, .v3 .rd-select, .v3 .rd-hbtn, .v3 .rd-hcall, .v3 input, .v3 select, .v3 textarea, .v3 button { font-family: var(--fx-body); }
+.v3 .rd-btn, .v3 .v3-btn { font-weight: 700; letter-spacing: .05em; }
+
+/* Clash is wider than Barlow Condensed, so display sizes come down and tracking tightens. */
+.v3 .v3-title { font-weight: 700; letter-spacing: -.01em; line-height: .96; font-size: clamp(34px, min(5.3vw, 8.6vh), 80px); max-width: 15ch; }
+.v3 .rd-h2, .v3 .v3-h2, .v3 #services .section-header h2, .v3 .rd-faq h3, .v3 .svc-list-head h3, .v3 .rd-finder-head h3, .v3 .svc-cta-txt h3 { font-weight: 700; letter-spacing: -.015em; line-height: 1.02; }
+.v3 .v3-h2 { font-size: clamp(30px, 4.2vw, 50px); }
+.v3 .rd-wordmark b { font-weight: 700; font-size: 22px; letter-spacing: .06em; }
+.v3 #nav a { font-family: var(--fx-display); font-weight: 600; font-size: 14px; letter-spacing: .1em; }
+.v3 .v3-part .v3-pn, .v3 .v3-car-name { font-weight: 700; letter-spacing: -.005em; }
+
+/* ── 3D brake disc in the hero ─────────────────────────────────────── */
+.v3 .v3-in, .v3 .v3-board { position: relative; z-index: 1; }
+.fx3d {
+  position: absolute; z-index: 0; pointer-events: none;
+  right: max(var(--rd-gutter), calc((100% - 1240px) / 2 - 20px)); top: calc(var(--rd-header-h) + 8px);
+  width: min(40vw, 500px); aspect-ratio: 1; opacity: 0; transform: scale(.86) translateY(14px);
+  transition: opacity .9s ease .25s, transform 1.1s cubic-bezier(.2, .8, .2, 1) .25s;
+  filter: drop-shadow(0 34px 34px rgba(20, 23, 26, .35));
+}
+.fx3d.is-on { opacity: 1; transform: none; }
+.fx3d canvas { display: block; width: 100%; height: 100%; }
+@media (max-width: 900px) { .fx3d { display: none; } }
+@media (max-height: 700px) { .fx3d { width: min(34vw, 380px); } }
+
+/* ── Card spotlight (21st.dev "spotlight card", written in plain CSS) ─── */
+.fx-spot {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; border-radius: inherit;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(211, 20, 31, .16), rgba(211, 20, 31, 0) 62%);
+  transition: opacity .25s ease;
+}
+.fx-on > .fx-spot { opacity: 1; }
+.v3 .v3-part, .v3 .v3-car, .v3 .product-card { transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .25s ease, border-color .25s ease, border-top-color .25s ease; will-change: auto; }
+.v3 .fx-on { transition-duration: .08s, .25s, .25s, .25s; }
+.v3 .v3-part.fx-on, .v3 .v3-car.fx-on, .v3 .product-card.fx-on { box-shadow: 0 28px 40px -22px rgba(20, 23, 26, .6); }
+
+/* ── Shine sweep on the solid buttons (21st.dev "shiny button") ──────── */
+.v3 .v3-btn-solid, .v3 .rd-btn-red { position: relative; overflow: hidden; isolation: isolate; }
+.v3 .v3-btn-solid::after, .v3 .rd-btn-red::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; z-index: -1; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .38), transparent); transform: skewX(-18deg);
+}
+@media (hover: hover) {
+  .v3 .v3-btn-solid:hover::after, .v3 .rd-btn-red:hover::after { left: 130%; transition: left .7s ease; }
+}
+
+/* ── Finder card: a slow red "border beam" travelling round it (21st.dev) ── */
+@property --fx-ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.v3 .rd-finder { position: relative; }
+.v3 .rd-finder::before {
+  content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 2px; pointer-events: none; z-index: 2;
+  background: conic-gradient(from var(--fx-ang), transparent 0 78%, rgba(211, 20, 31, .95) 92%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: fxBeam 6s linear infinite;
+}
+@keyframes fxBeam { to { --fx-ang: 360deg; } }
+
+/* ── Scroll reveal for headings (class added by JS only) ─────────────── */
+.fx-rv { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .7s cubic-bezier(.2, .8, .2, 1); }
+.fx-rv.fx-in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx3d { transition: none; transform: none; }
+  .v3 .rd-finder::before { animation: none; }
+  .fx-rv { opacity: 1; transform: none; transition: none; }
+  .v3 .v3-btn-solid:hover::after, .v3 .rd-btn-red:hover::after { transition: none; }
+}
