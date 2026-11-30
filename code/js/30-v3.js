@@ -26,18 +26,7 @@
     }
     requestAnimationFrame(frame);
   }
-  // The scroll hero (#carScrub, 50-scrub.js) now sits above this section, so the board is below the
-  // fold on load: start the arrival when it comes into view instead of playing it unseen.
-  if (document.getElementById('carScrub') && 'IntersectionObserver' in window) {
-    var started = false;
-    var io = new IntersectionObserver(function (en) {
-      if (started || !en[0].isIntersecting) return;
-      started = true; io.disconnect(); run();
-    }, { threshold: 0.25 });
-    io.observe(scene);
-  } else {
-    setTimeout(run, DELAY);
-  }
+  setTimeout(run, DELAY);
 })();
 
 // Cars we fit: an endless strip. The seven cards are numbered, then cloned twice so

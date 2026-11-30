@@ -113,7 +113,7 @@
     // 12-services sits BEFORE 11-ui-polish deliberately: the polish layer has
     // to load last (see code/css/11-ui-polish.css), so load order here is not
     // file-number order.
-    ['01-base','02-sections','03-cart-features-contact','04-footer','05-responsive','06-lang-rtl','07-modals','08-account-auth','09-widgets','12-services','11-ui-polish','20-redesign','30-v3','40-special','50-scrub'].forEach(function(f) {
+    ['01-base','02-sections','03-cart-features-contact','04-footer','05-responsive','06-lang-rtl','07-modals','08-account-auth','09-widgets','12-services','11-ui-polish','20-redesign','30-v3','40-special','50-carview'].forEach(function(f) {
       var l = document.createElement('link');
       l.rel = 'stylesheet';
       l.href = 'code/css/' + f + '.css?v=' + v;
@@ -278,38 +278,6 @@
 
   <main id="main-content">
 
-  <!-- 0. SCROLL HERO (code/js/50-scrub.js, code/css/50-scrub.css). Pinned for ~11 screens: a card
-       grows from a thumbnail to full-screen, shows one car, shrinks back, then the next car does the
-       same (Mercedes first). Hidden until the script unhides it, so no-JS and reduced-motion visitors
-       go straight to the parts hero below. -->
-  <section id="carScrub" class="cs" aria-label="Cars we fit" hidden>
-    <div class="cs-stick">
-      <div class="cs-intro">
-        <p class="cs-tag">Genuine &amp; OEM parts &middot; Shuwaikh, Kuwait</p>
-        <h1 class="cs-title">Spare parts for <em>German</em> &amp; European cars</h1>
-      </div>
-      <div class="cs-card" id="csCard">
-        <div class="cs-comp" id="csComp">
-          <div class="cs-word" id="csWord" aria-hidden="true"></div>
-          <div class="cs-floor" aria-hidden="true"></div>
-          <div class="cs-cars" id="csCars"></div>
-        </div>
-        <div class="cs-meta">
-          <div class="cs-logos" id="csLogos" aria-hidden="true"></div>
-          <span class="cs-no" id="csNo"></span>
-          <button type="button" class="v3-btn v3-btn-solid cs-cta" id="csCta"></button>
-        </div>
-      </div>
-      <div class="cs-foot">
-        <div class="cs-count"><b id="csCount">01</b><span>/ 11</span><em id="csName"></em></div>
-        <div class="cs-ticks" id="csTicks" role="group" aria-label="Jump to a car"></div>
-        <a class="cs-skip" href="#v3Scene">Skip to parts <i class="fa fa-arrow-down" aria-hidden="true"></i></a>
-      </div>
-      <p class="cs-hint" aria-hidden="true">Scroll to explore</p>
-      <div class="v-hidden cs-live" id="csLive" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></div>
-    </div>
-  </section>
-
   <h1 class="visually-hidden">German Expert Auto Spare Parts Co. Kuwait — Genuine European Car Parts, Shuwaikh</h1>
 
   <!-- 1. HERO — parts board (code/js/30-v3.js). One screen tall. On load the parts fly
@@ -383,18 +351,18 @@
       <div class="v3-cars-head"><span class="v3-kicker v3-kicker-lt">Cars we fit</span><h2 class="v3-h2 v3-h2-lt" id="makesTitle">Whatever you drive, <em>we have the part</em></h2></div>
     </div>
     <ul class="v3-car-row" aria-label="Car makes">
-        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="mercedes" aria-pressed="false" onclick="rdPickMake('mercedes')"><img class="v3-car-logo" src="img/brands/car-mercedes.webp" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Mercedes-Benz</span><img class="v3-car-img" src="img/hero/mercedes-card.webp" alt="" width="760" height="316" loading="lazy"></button></li>
-        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="bmw" aria-pressed="false" onclick="rdPickMake('bmw')"><img class="v3-car-logo" src="img/brands/car-bmw.webp" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">BMW</span><img class="v3-car-img" src="img/hero/bmw-card.webp" alt="" width="760" height="353" loading="lazy"></button></li>
-        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="audi" aria-pressed="false" onclick="rdPickMake('audi')"><img class="v3-car-logo" src="img/brands/car-audi.webp" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Audi</span><img class="v3-car-img" src="img/hero/audi-card.webp" alt="" width="760" height="377" loading="lazy"></button></li>
-        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="volkswagen" aria-pressed="false" onclick="rdPickMake('volkswagen')"><img class="v3-car-logo" src="img/brands/car-volkswagen.webp" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Volkswagen</span><img class="v3-car-img" src="img/hero/volkswagen-card.webp" alt="" width="760" height="408" loading="lazy"></button></li>
-        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="porsche" aria-pressed="false" onclick="rdPickMake('porsche')"><img class="v3-car-logo" src="img/brands/car-porsche.webp" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Porsche</span><img class="v3-car-img" src="img/hero/porsche-card.webp" alt="" width="760" height="350" loading="lazy"></button></li>
-        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="landrover" aria-pressed="false" onclick="rdPickMake('landrover')"><img class="v3-car-logo" src="img/brands/car-landrover.webp" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Range Rover</span><img class="v3-car-img" src="img/hero/landrover-card.webp" alt="" width="760" height="422" loading="lazy"></button></li>
-        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="jaguar" aria-pressed="false" onclick="rdPickMake('jaguar')"><img class="v3-car-logo" src="img/brands/car-jaguar.webp" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Jaguar</span><img class="v3-car-img" src="img/hero/jaguar-card.webp" alt="" width="760" height="346" loading="lazy"></button></li>
+        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="mercedes" aria-pressed="false" onclick="openCarView(this,'mercedes')"><img class="v3-car-logo" src="img/brands/car-mercedes.webp" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Mercedes-Benz</span><img class="v3-car-img" src="img/hero/mercedes-card.webp" alt="" width="760" height="316" loading="lazy"></button></li>
+        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="bmw" aria-pressed="false" onclick="openCarView(this,'bmw')"><img class="v3-car-logo" src="img/brands/car-bmw.webp" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">BMW</span><img class="v3-car-img" src="img/hero/bmw-card.webp" alt="" width="760" height="353" loading="lazy"></button></li>
+        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="audi" aria-pressed="false" onclick="openCarView(this,'audi')"><img class="v3-car-logo" src="img/brands/car-audi.webp" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Audi</span><img class="v3-car-img" src="img/hero/audi-card.webp" alt="" width="760" height="377" loading="lazy"></button></li>
+        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="volkswagen" aria-pressed="false" onclick="openCarView(this,'volkswagen')"><img class="v3-car-logo" src="img/brands/car-volkswagen.webp" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Volkswagen</span><img class="v3-car-img" src="img/hero/volkswagen-card.webp" alt="" width="760" height="408" loading="lazy"></button></li>
+        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="porsche" aria-pressed="false" onclick="openCarView(this,'porsche')"><img class="v3-car-logo" src="img/brands/car-porsche.webp" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Porsche</span><img class="v3-car-img" src="img/hero/porsche-card.webp" alt="" width="760" height="350" loading="lazy"></button></li>
+        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="landrover" aria-pressed="false" onclick="openCarView(this,'landrover')"><img class="v3-car-logo" src="img/brands/car-landrover.webp" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Range Rover</span><img class="v3-car-img" src="img/hero/landrover-card.webp" alt="" width="760" height="422" loading="lazy"></button></li>
+        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="jaguar" aria-pressed="false" onclick="openCarView(this,'jaguar')"><img class="v3-car-logo" src="img/brands/car-jaguar.webp" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Jaguar</span><img class="v3-car-img" src="img/hero/jaguar-card.webp" alt="" width="760" height="346" loading="lazy"></button></li>
         <!-- The four makes below came from the Magento catalog (logos copied from its brand tiles). No car photo yet: add <img class="v3-car-img" ...> + a <span class="v3-car-model"> when the owner sends one. -->
-        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="bentley" aria-pressed="false" onclick="rdPickMake('bentley')"><img class="v3-car-logo" src="img/brands/car-bentley.png" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Bentley</span><img class="v3-car-img" src="img/hero/bentley-card.webp" alt="" width="760" height="391" loading="lazy"></button></li>
-        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="rollsroyce" aria-pressed="false" onclick="rdPickMake('rollsroyce')"><img class="v3-car-logo" src="img/brands/car-rollsroyce.png" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Rolls-Royce</span><img class="v3-car-img" src="img/hero/rollsroyce-card.webp" alt="" width="760" height="383" loading="lazy"></button></li>
-        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="skoda" aria-pressed="false" onclick="rdPickMake('skoda')"><img class="v3-car-logo" src="img/brands/car-skoda.png" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Škoda</span><img class="v3-car-img" src="img/hero/skoda-card.webp" alt="" width="760" height="323" loading="lazy"></button></li>
-        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="mini" aria-pressed="false" onclick="rdPickMake('mini')"><img class="v3-car-logo" src="img/brands/car-mini.png" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">MINI</span><img class="v3-car-img" src="img/hero/mini-card.webp" alt="" width="760" height="359" loading="lazy"></button></li>
+        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="bentley" aria-pressed="false" onclick="openCarView(this,'bentley')"><img class="v3-car-logo" src="img/brands/car-bentley.png" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Bentley</span><img class="v3-car-img" src="img/hero/bentley-card.webp" alt="" width="760" height="391" loading="lazy"></button></li>
+        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="rollsroyce" aria-pressed="false" onclick="openCarView(this,'rollsroyce')"><img class="v3-car-logo" src="img/brands/car-rollsroyce.png" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Rolls-Royce</span><img class="v3-car-img" src="img/hero/rollsroyce-card.webp" alt="" width="760" height="383" loading="lazy"></button></li>
+        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="skoda" aria-pressed="false" onclick="openCarView(this,'skoda')"><img class="v3-car-logo" src="img/brands/car-skoda.png" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Škoda</span><img class="v3-car-img" src="img/hero/skoda-card.webp" alt="" width="760" height="323" loading="lazy"></button></li>
+        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="mini" aria-pressed="false" onclick="openCarView(this,'mini')"><img class="v3-car-logo" src="img/brands/car-mini.png" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">MINI</span><img class="v3-car-img" src="img/hero/mini-card.webp" alt="" width="760" height="359" loading="lazy"></button></li>
     </ul>
   </section>
 
@@ -1138,7 +1106,7 @@
     var v = '';
     try { v = localStorage.getItem('expert_asset_v') || ''; } catch(e) {}
     v = /^[0-9]+$/.test(v) ? v : '202608170500';
-    ['01-config-data','02-catalog-render','03-product-cart-checkout','04-i18n-order','05-accounts','06-features','07-subscribe','09-services','10-redesign','30-v3','40-special','50-scrub'].forEach(function(f) {
+    ['01-config-data','02-catalog-render','03-product-cart-checkout','04-i18n-order','05-accounts','06-features','07-subscribe','09-services','10-redesign','30-v3','40-special','50-carview'].forEach(function(f) {
       var s = document.createElement('script');
       s.src = 'code/js/' + f + '.js?v=' + v;
       s.async = false;
