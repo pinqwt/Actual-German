@@ -113,7 +113,7 @@
     // 12-services sits BEFORE 11-ui-polish deliberately: the polish layer has
     // to load last (see code/css/11-ui-polish.css), so load order here is not
     // file-number order.
-    ['01-base','02-sections','03-cart-features-contact','04-footer','05-responsive','06-lang-rtl','07-modals','08-account-auth','09-widgets','12-services','11-ui-polish','20-redesign','30-v3','40-special'].forEach(function(f) {
+    ['01-base','02-sections','03-cart-features-contact','04-footer','05-responsive','06-lang-rtl','07-modals','08-account-auth','09-widgets','12-services','11-ui-polish','20-redesign','30-v3','40-special','50-scrub'].forEach(function(f) {
       var l = document.createElement('link');
       l.rel = 'stylesheet';
       l.href = 'code/css/' + f + '.css?v=' + v;
@@ -277,6 +277,39 @@
   </header>
 
   <main id="main-content">
+
+  <!-- 0. SCROLL HERO (code/js/50-scrub.js, code/css/50-scrub.css). Pinned for ~11 screens: a card
+       grows from a thumbnail to full-screen, shows one car, shrinks back, then the next car does the
+       same (Mercedes first). Hidden until the script unhides it, so no-JS and reduced-motion visitors
+       go straight to the parts hero below. -->
+  <section id="carScrub" class="cs" aria-label="Cars we fit" hidden>
+    <div class="cs-stick">
+      <div class="cs-intro">
+        <p class="cs-tag">Genuine &amp; OEM parts &middot; Shuwaikh, Kuwait</p>
+        <h1 class="cs-title">Spare parts for <em>German</em> &amp; European cars</h1>
+      </div>
+      <div class="cs-card" id="csCard">
+        <div class="cs-comp" id="csComp">
+          <div class="cs-word" id="csWord" aria-hidden="true"></div>
+          <div class="cs-floor" aria-hidden="true"></div>
+          <div class="cs-cars" id="csCars"></div>
+        </div>
+        <div class="cs-meta">
+          <div class="cs-logos" id="csLogos" aria-hidden="true"></div>
+          <span class="cs-no" id="csNo"></span>
+          <button type="button" class="v3-btn v3-btn-solid cs-cta" id="csCta"></button>
+        </div>
+      </div>
+      <div class="cs-foot">
+        <div class="cs-count"><b id="csCount">01</b><span>/ 11</span><em id="csName"></em></div>
+        <div class="cs-ticks" id="csTicks" role="group" aria-label="Jump to a car"></div>
+        <a class="cs-skip" href="#v3Scene">Skip to parts <i class="fa fa-arrow-down" aria-hidden="true"></i></a>
+      </div>
+      <p class="cs-hint" aria-hidden="true">Scroll to explore</p>
+      <div class="v-hidden cs-live" id="csLive" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></div>
+    </div>
+  </section>
+
   <h1 class="visually-hidden">German Expert Auto Spare Parts Co. Kuwait — Genuine European Car Parts, Shuwaikh</h1>
 
   <!-- 1. HERO — parts board (code/js/30-v3.js). One screen tall. On load the parts fly
@@ -1105,7 +1138,7 @@
     var v = '';
     try { v = localStorage.getItem('expert_asset_v') || ''; } catch(e) {}
     v = /^[0-9]+$/.test(v) ? v : '202608170500';
-    ['01-config-data','02-catalog-render','03-product-cart-checkout','04-i18n-order','05-accounts','06-features','07-subscribe','09-services','10-redesign','30-v3','40-special'].forEach(function(f) {
+    ['01-config-data','02-catalog-render','03-product-cart-checkout','04-i18n-order','05-accounts','06-features','07-subscribe','09-services','10-redesign','30-v3','40-special','50-scrub'].forEach(function(f) {
       var s = document.createElement('script');
       s.src = 'code/js/' + f + '.js?v=' + v;
       s.async = false;
