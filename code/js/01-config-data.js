@@ -3,8 +3,8 @@
 // supabase/schema.sql). Defined once here; the two early IIFEs below and the
 // main SB_URL/SB_KEY reuse it. scripts/generate-product-pages.js parses
 // GE_SB_URL / GE_SB_KEY_B64 out of this file — keep the literals simple.
-const GE_SB_URL = 'https://qljcyiwkwdfodmabnzol.supabase.co';
-const GE_SB_KEY_B64 = 'c2JfcHVibGlzaGFibGVfV244b1BpZW5TWHlMR0NhR2JZSVk5Z185RWhLdXJacA==';
+const GE_SB_URL = 'https://gkrbezyoavjblqeikuat.supabase.co';
+const GE_SB_KEY_B64 = 'c2JfcHVibGlzaGFibGVfa0FFVEtDNlo5dWw0cmgxeXJQb05RQV9MMGtkcEdaVw==';
 // Decoded once; '' while the key above is still the placeholder (atob would throw).
 const GE_SB_KEY = (function() { try { return atob(GE_SB_KEY_B64); } catch (e) { return ''; } })();
 
