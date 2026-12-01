@@ -36,7 +36,8 @@ const products = rows.filter(r => r.name && r.done).map((r, i) => {
   const desc = [r.oe ? 'OE part number: ' + r.oe : null, r.brand ? 'Brand: ' + r.brand : null, r.cond ? 'Condition: ' + r.cond : null, r.specs]
     .filter(Boolean).join('. ');
   return { id, name: r.name, cat, price: Math.round((r.price || 0) * 100) / 100, img: r.img, desc, part: r.oe || r.sku, brand: r.brand, make, out: r.stock === 'out-of-stock' };
-});
+// 2026-12-01 (owner): products without a Magento photo are NOT imported. Ids are assigned BEFORE this filter so they match the live DB (gaps are expected).
+}).filter(p => p.img);
 
 let files = 0;
 function write(name, text) { fs.writeFileSync(path.join(OUT, name), text); files++; }
