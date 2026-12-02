@@ -14,7 +14,6 @@ function switchTab(tab) {
   document.getElementById('featuredSection').style.display   = tab==='featured'   ? 'block' : 'none';
   document.getElementById('servicesSection').style.display   = tab==='services'   ? 'block' : 'none';
   document.getElementById('seoSection').style.display        = tab==='seo'        ? 'block' : 'none';
-  document.getElementById('offersSection').style.display     = tab==='offers'     ? 'block' : 'none';
   document.getElementById('ownerSection').style.display      = tab==='owner'      ? 'block' : 'none';
   document.getElementById('tabInventory').classList.toggle('active',   tab==='inventory');
   document.getElementById('tabAnalytics').classList.toggle('active',   tab==='analytics');
@@ -26,7 +25,6 @@ function switchTab(tab) {
   document.getElementById('tabFeatured').classList.toggle('active',    tab==='featured');
   document.getElementById('tabServices').classList.toggle('active',    tab==='services');
   document.getElementById('tabSeo').classList.toggle('active',         tab==='seo');
-  document.getElementById('tabOffers').classList.toggle('active',      tab==='offers');
   document.getElementById('tabOwner').classList.toggle('active',       tab==='owner');
   if (tab==='analytics')   renderAnalytics();
   if (tab==='deleted')   { renderDeletedTab(); if (_deletedSubTab==='orders') renderDeletedOrdersTab(); }
@@ -40,7 +38,6 @@ function switchTab(tab) {
   // admin/js/15-services.js).
   if (tab==='services')  { if (_svcLoaded) renderServicesTab(); else loadServicesTab(); }
   if (tab==='seo')       { loadSEOSettings(); renderSEOProducts(); }
-  if (tab==='offers')    { if (typeof initOffersTab === 'function') initOffersTab(); }
   if (tab==='owner')       renderSuperAdmin();
 }
 

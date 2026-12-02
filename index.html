@@ -785,53 +785,6 @@
     </div>
   </div>
 
-  <!-- ── SUBSCRIBE-TO-OFFERS PROMPT ──────────────────────────────────────
-       Replaces the old auto sign-in nudge — that popped the sign-in flow
-       unprompted, which read as intrusive. This offers the same welcome
-       moment for something with a lower ask (an email, not an account) and
-       a clearer payoff (real deals), and never opens the sign-in modal. -->
-  <div id="offersNudge" class="login-prompt" style="display:none">
-    <button class="lp-close" onclick="dismissOffersNudge()" title="Dismiss" aria-label="Dismiss"><i class="fa fa-times"></i></button>
-    <div class="lp-inner">
-      <div class="lp-icon"><i class="fa fa-envelope-open-text"></i></div>
-      <div class="lp-text">
-        <strong>Get Our Best Offers</strong>
-        <span>Deals, new arrivals and trade discounts straight to your inbox.</span>
-        <form class="lp-sub-form" onsubmit="doNudgeSubscribe(event)">
-          <input type="email" id="nudgeSubEmail" placeholder="you@email.com" autocomplete="email" aria-label="Email address" required />
-          <label class="lp-sub-consent">
-            <input type="checkbox" id="nudgeSubConsent" />
-            <span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> &amp; <a href="terms.html#privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span>
-          </label>
-          <button type="submit" class="lp-btn" id="nudgeSubBtn">Subscribe</button>
-          <div class="subscribe-msg" id="nudgeSubMsg"></div>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- Shown once, right after a brand-new Google sign-up completes — the
-       normal signup form's "Send me offers & updates" checkbox never gets
-       a chance to appear for Google accounts, since that flow is a full-page
-       redirect away and back (see completeGoogleSignupSubscribePrompt() in
-       js/05-accounts.js). Email is already known, so this is just the one
-       checkbox, no form fields. -->
-  <div id="googleSubscribePrompt" class="login-prompt" style="display:none">
-    <button class="lp-close" onclick="dismissGoogleSubscribePrompt()" title="Dismiss" aria-label="Dismiss"><i class="fa fa-times"></i></button>
-    <div class="lp-inner">
-      <div class="lp-icon"><i class="fa fa-envelope-open-text"></i></div>
-      <div class="lp-text">
-        <strong>Welcome!</strong>
-        <span>Want deals, new arrivals and trade discounts in your inbox?</span>
-        <label class="lp-sub-consent">
-          <input type="checkbox" id="googleSubscribeCheck" />
-          <span>Send me offers &amp; updates by email.</span>
-        </label>
-        <button type="button" class="lp-btn" onclick="confirmGoogleSubscribePrompt()">Save</button>
-      </div>
-    </div>
-  </div>
-
   <!-- ── AUTH MODAL (Login / Sign Up / Forgot Password) ────────────────── -->
   <div class="auth-overlay" id="authOverlay" onclick="if(event.target===this)closeAuthModal()">
     <div class="auth-modal">
@@ -906,10 +859,6 @@
           <label class="auth-consent">
             <input type="checkbox" id="authSignupConsent" />
             <span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms &amp; Conditions</a> and <a href="terms.html#privacy" target="_blank" rel="noopener">Privacy Policy</a>, and consent to German Expert processing my data as described.</span>
-          </label>
-          <label class="auth-consent">
-            <input type="checkbox" id="authSignupSubscribe" />
-            <span>Send me offers &amp; updates by email.</span>
           </label>
           <button class="auth-submit" id="authSignupBtn" onclick="doAuthSignup()">
             <i class="fa fa-user-plus"></i> Create Account
@@ -1101,7 +1050,7 @@
     var v = '';
     try { v = localStorage.getItem('expert_asset_v') || ''; } catch(e) {}
     v = /^[0-9]+$/.test(v) ? v : '202608170500';
-    ['01-config-data','02-catalog-render','03-product-cart-checkout','04-i18n-order','05-accounts','06-features','07-subscribe','09-services','10-redesign','30-v3','40-special','50-carview'].forEach(function(f) {
+    ['01-config-data','02-catalog-render','03-product-cart-checkout','04-i18n-order','05-accounts','06-features','09-services','10-redesign','30-v3','40-special','50-carview'].forEach(function(f) {
       var s = document.createElement('script');
       s.src = 'code/js/' + f + '.js?v=' + v;
       s.async = false;

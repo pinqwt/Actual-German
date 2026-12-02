@@ -153,32 +153,6 @@ create table if not exists public.expert_service_secrets (
   value text not null
 );
 
--- ── Email offers ───────────────────────────────────────────────────────────
-create table if not exists public.offer_subscribers (
-  id                uuid primary key default gen_random_uuid(),
-  email             text not null unique,
-  consent           boolean not null default false,
-  consent_at        timestamptz,
-  created_at        timestamptz not null default now(),
-  unsubscribed      boolean not null default false,
-  unsubscribe_token uuid not null default gen_random_uuid()
-);
-create index if not exists offer_subscribers_active_idx on public.offer_subscribers (unsubscribed) where unsubscribed = false;
-
-create table if not exists public.offer_campaigns (
-  id           uuid primary key default gen_random_uuid(),
-  subject      text not null,
-  html         text not null,
-  status       text not null default 'draft',
-  scheduled_at timestamptz,
-  created_at   timestamptz not null default now(),
-  sent_at      timestamptz,
-  sent_count   integer not null default 0,
-  error        text,
-  created_by   text
-);
-create index if not exists offer_campaigns_due_idx on public.offer_campaigns (status, scheduled_at);
-
 -- ── Helper functions ───────────────────────────────────────────────────────
 create or replace function public.is_admin(uid uuid)
 returns boolean language sql stable security definer set search_path to 'public' as $$
@@ -305,8 +279,6 @@ alter table public.expert_customers       enable row level security;
 alter table public.expert_orders          enable row level security;
 alter table public.expert_admin_profiles  enable row level security;
 alter table public.expert_service_secrets enable row level security;
-alter table public.offer_subscribers      enable row level security;
-alter table public.offer_campaigns        enable row level security;
 
 -- Catalog/site tables + analytics: public read, admin write
 do $$
@@ -358,11 +330,7 @@ create policy expert_orders_own on public.expert_orders for select to authentica
 drop policy if exists expert_admin_profiles_self_select on public.expert_admin_profiles;
 create policy expert_admin_profiles_self_select on public.expert_admin_profiles for select to authenticated using (id = auth.uid());
 
--- Subscribers: anon insert with consent only (no read — plain INSERT, treat 409 as "already subscribed")
-drop policy if exists offer_sub_insert_anon on public.offer_subscribers;
-create policy offer_sub_insert_anon on public.offer_subscribers for insert to anon with check (consent = true);
-
--- expert_service_secrets, offer_campaigns: no policies → service role only.
+-- expert_service_secrets: no policies → service role only.
 
 -- ── Table privileges (defense in depth on top of RLS) ──────────────────────
 -- Supabase hands anon/authenticated ALL privileges (incl. TRUNCATE, which RLS does not
@@ -377,8 +345,6 @@ grant select on public.expert_products, public.expert_stock, public.expert_photo
   public.expert_hidden, public.expert_cat_bgs, public.expert_banners,
   public.expert_settings, public.expert_analytics, public.expert_reviews to anon;
 grant insert on public.expert_reviews to anon;
--- offer_subscribers: NO anon insert while EMAIL_OFFERS_ENABLED=false (nothing writes it).
--- To restore offers:  grant insert on public.offer_subscribers to anon;
 -- No anon insert on expert_orders while ONLINE_ORDERING_ENABLED=false (anon inserts +
 -- notify-order = an email relay / spam path). To restore ordering:
 --   grant insert on public.expert_orders to anon;
@@ -394,7 +360,7 @@ grant select, insert, update, delete on public.expert_products, public.expert_st
 --   grant insert on public.expert_orders to anon, authenticated;
 grant select on public.expert_orders to authenticated;
 grant select on public.expert_admin_profiles to authenticated;
--- expert_service_secrets, offer_campaigns: no client grants at all (service role only).
+-- expert_service_secrets: no client grants at all (service role only).
 
 -- ── Seed settings ──────────────────────────────────────────────────────────
 insert into public.expert_settings (key, value) values

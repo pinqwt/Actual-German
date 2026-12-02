@@ -3,12 +3,11 @@
 //  Public, no-auth GET endpoint that returns a single order as JSON. The
 //  actual printable invoice page lives on the static site (order-invoice.html)
 //  and fetches from here — Supabase Edge Functions rewrite any text/html GET
-//  response to text/plain (documented platform limitation, confirmed against
-//  the unsubscribe function too), so serving the HTML page itself from here
+//  response to text/plain (documented platform limitation), so serving the HTML page itself from here
 //  doesn't work. JSON responses aren't affected by that rewrite.
 //
 //  Order ids are random UUIDs (not sequential), so the link itself is the
-//  access control — same model as the unsubscribe function's token link.
+//  access control.
 //
 //  Deploy WITHOUT JWT verification so the emailed link's fetch call works
 //  without a user session:

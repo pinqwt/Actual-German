@@ -622,7 +622,7 @@ function setFulfilment(mode) {
 
 function handleCheckoutSubmit() {
   // Final backstop: this is the function that inserts into expert_orders,
-  // calls the decrement_stock RPC and triggers the notify-order email. While
+  // and calls the decrement_stock RPC. While
   // ONLINE_ORDERING_ENABLED is false no order may be created by any path.
   if (!ONLINE_ORDERING_ENABLED) return;
   const name  = document.getElementById('coName').value.trim();

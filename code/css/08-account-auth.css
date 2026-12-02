@@ -26,8 +26,6 @@
 .lp-sub-consent { display:flex; align-items:flex-start; gap:7px; margin-bottom:10px; font-size:10.5px; line-height:1.45; color:#888; cursor:pointer; }
 .lp-sub-consent input { width:13px; height:13px; margin:1px 0 0; flex-shrink:0; accent-color:var(--orange); cursor:pointer; }
 .lp-sub-consent a { color:var(--orange); font-weight:700; text-decoration:underline; }
-#offersNudge .subscribe-msg.ok { color:#16a34a; }
-#offersNudge .subscribe-msg.err { color:#dc2626; }
 @media(max-width:480px){ .login-prompt { right:12px; left:12px; width:auto; bottom:14px; } }
 
 /* ── AUTH MODAL (login / sign up / forgot password) ─────────────────────── */
