@@ -317,7 +317,7 @@ function initOffersTicker() {
   if (offers.length > TICKER_MAX) offers.length = TICKER_MAX;
   const cards = offers.map(({ p, sale }) => {
     const photo = productPhoto(p);
-    const priceHidden = !!window._sbPriceHidden[p.id];
+    const priceHidden = !PRICES_VISIBLE || !!window._sbPriceHidden[p.id];
     const hasSale = sale > 0 && p.price > 0 && !priceHidden;
     const offerPrice = hasSale ? p.price * (1 - sale / 100) : p.price;
     const sub = (p.price > 0 && !priceHidden)
@@ -1294,7 +1294,7 @@ function _productCardHTML(p) {
     // Price-hidden ("Ask Price on WhatsApp") products are services, not real
     // stocked inventory — their stock field is meaningless, so never show the
     // Out of Stock ribbon/dimming for them.
-    const priceHidden = !!window._sbPriceHidden[p.id];
+    const priceHidden = !PRICES_VISIBLE || !!window._sbPriceHidden[p.id];
     const showOut = isOut && !priceHidden;
     const cardSale = getFeaturedSale(p.id);
     const hasCardSale = cardSale > 0 && p.price > 0 && !priceHidden;

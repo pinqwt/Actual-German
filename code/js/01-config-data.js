@@ -269,11 +269,17 @@ function getVariants(id) {
     var v = (window._sbVariants || {})[id];
     return Array.isArray(v) ? v : [];
 }
+// PRICES OFF (owner 2026-12-02: "shouldn't show the price, just enquire on WhatsApp").
+// With this false no price, sale %, "In Stock"/"Low Stock"/"Out of Stock" label or
+// stock number is shown anywhere on the storefront: every product is a plain
+// "Enquire on WhatsApp" card. Prices stay in the database. Set true to bring them back.
+const PRICES_VISIBLE = false;
 // Single source of truth for "does this product show a real price / Add to
 // Cart UI, or Price on request / Ask Price on WhatsApp" — both the grid card
 // and the product modal branch on this exact condition, plus reuse it to
 // decide whether a variant option's own price suffix is safe to show.
 function hasVisiblePrice(p) {
+    if (!PRICES_VISIBLE) return false;
     return p.price > 0 && !window._sbPriceHidden[p.id];
 }
 

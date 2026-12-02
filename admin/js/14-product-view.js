@@ -101,11 +101,6 @@ async function openProductView(id) {
         (salePct > 0 ? '<span class="pv-hint" style="margin:0"><i class="fa fa-tag"></i> Shown in the homepage offers strip at ' + (displayPrice * (1 - salePct/100)).toFixed(2) + ' AED</span>' : '<span class="pv-hint" style="margin:0">0 = not on sale (also removes it from the offers strip)</span>') +
       '</div>' +
       '<div class="pv-stock-row">' +
-        '<span class="status-dot"><span class="dot ' + statusCls + '"></span>' + statusTxt + '</span>' +
-        '<input type="number" class="stock-input ' + (qty===0?'out':qty<=10?'low':'') + '" id="pvStock" value="' + qty + '" min="0" oninput="pvOnStockEdit()" />' +
-        '<button class="act-btn" onclick="pvQuickStock(\'clear\')"><i class="fa fa-times"></i> Clear</button>' +
-        '<button class="act-btn" onclick="pvQuickStock(\'add50\')"><i class="fa fa-plus"></i> +50</button>' +
-        '<button class="act-btn" onclick="pvQuickStock(\'add5000\')"><i class="fa fa-plus"></i> +5000</button>' +
         '<button class="vis-btn ' + (p.hidden ? 'hidden-p' : 'visible') + '" onclick="pvToggleVisibility()">' +
           (p.hidden ? '<i class="fa fa-eye-slash"></i> Show on Store' : '<i class="fa fa-eye"></i> Hide from Store') +
         '</button>' +
@@ -124,7 +119,7 @@ async function openProductView(id) {
       '</div>' +
       '<div class="pv-save-row">' +
         '<button class="pv-save-btn" onclick="pvSaveChanges()"><i class="fa fa-cloud-upload-alt"></i> Save Changes</button>' +
-        '<span class="pv-save-hint">Name, price &amp; stock save to the cloud here — everything else on this page saves instantly.</span>' +
+        '<span class="pv-save-hint">Name &amp; price save to the cloud here — everything else on this page saves instantly.</span>' +
       '</div>' +
     '</div>';
 

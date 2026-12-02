@@ -178,8 +178,6 @@ function openBrandMenu(id,ev){
     '<button onclick="brandRun(\'select\')"><i class="fa fa-check-square"></i> Select all</button>'+
     '<button onclick="brandRun(\'hide\')"><i class="fa fa-eye-slash"></i> Hide all</button>'+
     '<button onclick="brandRun(\'show\')"><i class="fa fa-eye"></i> Show all</button>'+
-    '<button onclick="brandRun(\'clear\')"><i class="fa fa-times-circle"></i> Clear stock (all)</button>'+
-    '<button onclick="brandRun(\'add\')"><i class="fa fa-plus"></i> +50 stock (all)</button>'+
     '<button class="bm-del" onclick="brandRun(\'delete\')"><i class="fa fa-trash"></i> Delete all</button>';
   document.body.appendChild(m);
   var r=(ev&&ev.currentTarget?ev.currentTarget:inp).getBoundingClientRect();

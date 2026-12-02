@@ -208,49 +208,8 @@ function renderStats() {
   // number actually moves when you hide/show a product (it used to just
   // repeat `total`, so hiding something never changed anything here).
   const active = allProducts.filter(function(p) { return !p.hidden; }).length;
-  const units  = allProducts.reduce(function(s,p) { return s+(stockData[p.id]||0); }, 0);
-  const value  = allProducts.reduce(function(s,p) { return s+p.price*(stockData[p.id]||0); }, 0);
-  // Products in the "Hidden" or "Can't Find Products" categories
-  // (non-purchasable placeholder entries) and price-on-request items
-  // (price 0 — services like sharpening/cutting where price varies per job)
-  // never had real stock to begin with — counting them as low/out-of-stock
-  // alerts is misleading noise.
-  const alertable = allProducts.filter(function(p) { return p.cat !== 'hidden' && p.cat !== 'cant-find-products' && p.price > 0; });
-  const low    = alertable.filter(function(p) { return (stockData[p.id]||0) > 0 && (stockData[p.id]||0) <= 10; }).length;
-  const out    = alertable.filter(function(p) { return (stockData[p.id]||0) === 0; }).length;
   document.getElementById('statsGrid').innerHTML =
-    card('fa-boxes','ic-orange','Total Products', total, active + ' active products') +
-    card('fa-layer-group','ic-blue','Total Units', units.toLocaleString(), 'In stock') +
-    card('fa-coins','ic-green','Inventory Value', value.toFixed(2)+' AED', 'Total stock value') +
-    card('fa-exclamation-triangle','ic-red','Alerts', low+out, low+' low &nbsp;|&nbsp; '+out+' out');
-  // Manually-ignored alerts (see ignoreAlert()) — dismissed permanently until un-ignored
-  var ignored = window._sbIgnoredAlerts || {};
-  const lowList = alertable.filter(function(p) { return (stockData[p.id]||0) <= 10 && !ignored[p.id]; });
-  const box = document.getElementById('alertsBox');
-  if (lowList.length) {
-    box.classList.add('show');
-    document.getElementById('alertItems').innerHTML = lowList.map(function(p) {
-      return '<div class="alert-chip">' +
-        '<span><i class="fa fa-warning"></i> '+p.name+' &mdash; '+(stockData[p.id]||0)+' left</span>' +
-        '<button class="alert-chip-btn" onclick="jumpToProduct('+p.id+')" title="Go to this product"><i class="fa fa-arrow-right"></i> View</button>' +
-        '<button class="alert-chip-btn add5k" onclick="addStockAmt('+p.id+',5000)" title="Add 5000 to stock"><i class="fa fa-plus"></i> 5000</button>' +
-        '<button class="alert-chip-btn ignore" onclick="ignoreAlert('+p.id+')" title="Stop showing this alert"><i class="fa fa-eye-slash"></i> Ignore</button>' +
-      '</div>';
-    }).join('');
-  } else { box.classList.remove('show'); }
-}
-// Ignored low/out-of-stock alerts — stored in Supabase (expert_settings key
-// 'ignored_alerts') so the dismissal sticks across devices and admin accounts,
-// not just the browser that clicked Ignore.
-function ignoreAlert(id) {
-  if (!window._sbIgnoredAlerts) window._sbIgnoredAlerts = {};
-  window._sbIgnoredAlerts[id] = true;
-  sbFetch(SB_URL + '/rest/v1/expert_settings', {
-    method: 'POST',
-    headers: Object.assign({}, SB_HDRS, { 'Prefer': 'resolution=merge-duplicates' }),
-    body: JSON.stringify([{ key: 'ignored_alerts', value: JSON.stringify(window._sbIgnoredAlerts) }])
-  });
-  renderStats();
+    card('fa-boxes','ic-orange','Total Products', total, active + ' active products');
 }
 // ── HIDE PRICE TOGGLE ─────────────────────────────────────────────────────────
 // Lets a product's price be hidden from the storefront (shows "Price on
@@ -359,20 +318,10 @@ function renderTable() {
       '<td>'+catPills+'</td>' +
       '<td><div class="brand-cell"><input class="brand-input" id="bi'+p.id+'" value="'+encodeHtml(getBrand(p.id))+'" placeholder="Brand" oninput="onBrandEdit('+p.id+')" /><button class="brand-menu-btn" title="Brand actions" onclick="openBrandMenu('+p.id+',event)"><i class="fa fa-ellipsis-v"></i></button></div></td>' +
       '<td><input class="price-input" id="pi'+p.id+'" type="number" step="0.01" min="0" value="'+((_prodOverrides[p.id]||{}).price!==undefined?(_prodOverrides[p.id].price).toFixed(2):p.price.toFixed(2))+'" oninput="onPriceEdit('+p.id+')" /></td>' +
-      '<td>' + (window._hideStockNumbers
-        ? '<span class="status-dot"><span class="dot '+dotCls+'"></span>'+status+'</span>'
-        : '<input type="number" class="stock-input '+cls+'" id="si'+p.id+'" value="'+qty+'" min="0" oninput="onStock('+p.id+')" />') + '</td>' +
-      '<td><span class="status-dot"><span class="dot '+dotCls+'"></span>'+status+'</span></td>' +
-      // value = price × qty, so showing it would let a hidden-stock account
-      // derive the quantity by dividing — hide it under the same permission
-      '<td class="val-cell">'+(window._hideStockNumbers ? '—' : val)+'</td>' +
       // Description editing lives in the SEO tab; everything else (including
       // the stock shortcuts) stays here inline per-row
       '<td><div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;min-width:300px">' +
         '<button class="vis-btn '+visCls+'" onclick="toggleVisibility('+p.id+','+p.isBase+')">'+visLbl+'</button>' +
-        '<button class="act-btn" onclick="setStock('+p.id+',0)"><i class="fa fa-times"></i> Clear</button>' +
-        '<button class="act-btn" onclick="addStock('+p.id+')"><i class="fa fa-plus"></i> +50</button>' +
-        '<button class="act-btn" onclick="addStock5000('+p.id+')"><i class="fa fa-plus"></i> +5000</button>' +
         '<button class="act-btn blue" onclick="openPhoto('+p.id+')"><i class="fa fa-camera"></i> Photo</button>' +
         '<button class="act-btn" style="background:#fdf4ff;color:#a21caf;border-color:#f5d0fe" onclick="openVariants('+p.id+')"><i class="fa fa-list-ul"></i> Options'+(((window._sbVariants||{})[p.id]||[]).length ? ' ('+window._sbVariants[p.id].length+')' : '')+'</button>' +
         '<button class="act-btn purple" onclick="openStats('+p.id+')"><i class="fa fa-chart-bar"></i> Stats</button>' +
@@ -385,15 +334,12 @@ function renderTable() {
     '</tr>';
   }).join('');
   const correctionRow = correctedFrom
-    ? '<tr class="search-correction-row"><td colspan="10"><i class="fa fa-info-circle"></i> Showing results for "'+encodeHtml(correctedFrom)+'" instead of "'+encodeHtml(q)+'"</td></tr>'
+    ? '<tr class="search-correction-row"><td colspan="7"><i class="fa fa-info-circle"></i> Showing results for "'+encodeHtml(correctedFrom)+'" instead of "'+encodeHtml(q)+'"</td></tr>'
     : '';
   document.getElementById('tblBody').innerHTML = correctionRow + (rows ||
     (q ? '<tr><td colspan="10" style="padding:24px;text-align:center;color:var(--gray)">No products match your search.</td></tr>' : ''));
-  const tv = list.reduce(function(s,p){ return s+p.price*(stockData[p.id]||0); },0);
-  const tu = list.reduce(function(s,p){ return s+(stockData[p.id]||0); },0);
   document.getElementById('tblFoot').innerHTML =
-    '<tr class="tfoot-row"><td colspan="6">TOTAL ('+list.length+' shown, '+list.filter(function(p){return p.hidden;}).length+' hidden)</td>' +
-    '<td>'+tu+' units</td><td></td><td>'+tv.toFixed(2)+' AED</td><td></td></tr>';
+    '<tr class="tfoot-row"><td colspan="6">TOTAL ('+list.length+' shown, '+list.filter(function(p){return p.hidden;}).length+' hidden)</td><td></td></tr>';
   // Sync select-all checkbox state
   var allChks = document.querySelectorAll('.row-chk');
   var sa = document.getElementById('selectAll');

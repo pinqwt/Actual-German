@@ -91,7 +91,6 @@ function openAddProduct() {
     document.getElementById('apDesc').value  = '';
     document.getElementById('apImg').value   = '';
     document.getElementById('apPrice').value = '';
-    document.getElementById('apStock').value = '50';
     document.getElementById('apBadge').value = '';
     document.getElementById('apImgPreviewWrap').style.display = 'none';
     document.getElementById('apFileInput').value = '';
@@ -162,7 +161,7 @@ async function saveNewProduct() {
     showToast('Error saving product: ' + error);
   } else if (rows && rows[0]) {
     var newId = rows[0].id;
-    var qty   = parseInt(document.getElementById('apStock').value) || 50;
+    var qty   = 50;   // stock numbers are no longer managed; any positive value reads as available
     stockData[newId] = qty;
     await sbFetch(SB_URL + '/rest/v1/expert_stock', {
       method:'POST', headers:Object.assign({},SB_HDRS,{'Prefer':'resolution=merge-duplicates'}),

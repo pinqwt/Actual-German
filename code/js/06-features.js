@@ -22,7 +22,7 @@ function renderRecentlyViewed() {
     return '<div class="rv-card" onclick="openProduct('+p.id+')">' +
       '<img src="'+photo+'" alt="'+p.name+'" onerror="imgError(this)" />' +
       '<div class="rv-name">'+p.name+'</div>' +
-      '<div class="rv-price">'+fmtPrice(applySale(p.price, p.id))+'</div>' +
+      (hasVisiblePrice(p) ? '<div class="rv-price">'+fmtPrice(applySale(p.price, p.id))+'</div>' : '') +
     '</div>';
   }).join('');
 }

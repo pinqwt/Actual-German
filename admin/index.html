@@ -103,11 +103,6 @@
   <div id="inventorySection" class="main">
     <div class="stats-grid" id="statsGrid"></div>
 
-    <div class="alerts-box" id="alertsBox">
-      <div class="alerts-title"><i class="fa fa-exclamation-triangle"></i> Low / Out of Stock Alerts</div>
-      <div class="alert-items" id="alertItems"></div>
-    </div>
-
     <div class="table-top">
       <h2><i class="fa fa-boxes" style="color:var(--orange);margin-right:8px"></i>Inventory Management</h2>
       <div class="ctrl-right">
@@ -158,9 +153,6 @@
       <span class="bulk-sel-count" id="bulkCount">0 selected</span>
       <button class="bulk-btn green" onclick="bulkShow()"><i class="fa fa-eye"></i> Show</button>
       <button class="bulk-btn" onclick="bulkHide()"><i class="fa fa-eye-slash"></i> Hide</button>
-      <button class="bulk-btn" onclick="bulkClearStock()"><i class="fa fa-times-circle"></i> Clear Stock</button>
-      <button class="bulk-btn" onclick="bulkAddStock()"><i class="fa fa-plus"></i> +50 Stock</button>
-      <button class="bulk-btn" onclick="bulkAdd5000Stock()"><i class="fa fa-plus"></i> +5000 Stock</button>
       <button class="bulk-btn red" onclick="bulkDelete()"><i class="fa fa-trash"></i> Delete</button>
       <button class="bulk-desel" onclick="clearSelection()"><i class="fa fa-times"></i> Deselect all</button>
     </div>
@@ -171,7 +163,7 @@
           <tr>
             <th class="chk-col"><input type="checkbox" id="selectAll" title="Select all" onchange="toggleSelectAll(this.checked)" /></th>
             <th>#</th><th>Product</th><th>Category</th><th>Brand</th><th>Price AED</th>
-            <th>Stock Qty</th><th>Status</th><th>Value AED</th><th>Actions</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody id="tblBody"></tbody>
@@ -823,7 +815,6 @@
       </div>
       <!-- Stock + Badge -->
       <div class="ap-row">
-        <div class="ap-field"><label>Initial Stock Qty</label><input type="number" id="apStock" placeholder="50" min="0" value="50" /></div>
         <div class="ap-field"><label>Badge <small style="font-weight:400;text-transform:none">(optional)</small></label>
           <select id="apBadge">
             <option value="">None</option>

@@ -224,7 +224,8 @@ function renderPage(p) {
     : [brandTxt, p.name, catTxt ? 'in ' + catTxt : '', 'Buy from German Expert Auto Spare Parts Co., Shuwaikh Industrial Area, Kuwait.']
         .filter(Boolean).join(' ');
   const metaDesc = clip(descBase, 155);
-  const priceShown = (p.price > 0 && !p.priceHidden);
+  const SHOW_PRICES = false;   // owner 2026-12-02: no prices anywhere, enquire on WhatsApp
+ const priceShown = (SHOW_PRICES && p.price > 0 && !p.priceHidden);
   const inStock = p.availability !== 'out-of-stock';
   const ogImage = isHttp(p.image) ? p.image : SITE_BASE + 'og-image.jpg';
 
