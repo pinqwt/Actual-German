@@ -17,6 +17,10 @@
   /* ── 1. 3D brake disc ──────────────────────────────────────────────── */
   var THREE_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
   var THREE_SRI = 'sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu';
+  // GLTFLoader is not on cdnjs for r128, so it comes from jsDelivr (same release, SRI-pinned).
+  var LOADER_SRC = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
+  var LOADER_SRI = 'sha384-fljlqkjWlmSFjkESkQvm77heIZpoWmXEOzlCA7kOpGUH+95Zk0yGfQieWM2q136E';
+  var MODEL_URL = 'img/3d/brake-disc.glb';
 
   function initDisc() {
     var stick = document.querySelector('.v3-stick');
@@ -57,7 +61,7 @@
     grd.addColorStop(0, '#c6ccd3'); grd.addColorStop(0.45, '#737a83'); grd.addColorStop(1, '#14171a');
     g.fillStyle = grd; g.fillRect(0, 0, 1024, 512);
     g.fillStyle = '#ffffff'; g.fillRect(120, 90, 190, 120); g.fillRect(640, 60, 260, 90); g.fillRect(420, 250, 120, 40);
-    g.fillStyle = '#c8202a'; g.fillRect(880, 200, 36, 120);
+    g.fillStyle = '#eef2f6'; g.fillRect(850, 170, 90, 150);   // (a red strip here used to tint flat steel pink)
     var envTex = new T.CanvasTexture(ec);
     envTex.mapping = T.EquirectangularReflectionMapping; envTex.encoding = T.sRGBEncoding;
     var pmrem = new T.PMREMGenerator(renderer);
@@ -77,6 +81,38 @@
     var disc = new T.Group();        // spins
     root.add(disc); scene.add(root);
 
+    // The real model: a ventilated disc (two friction rings joined by 28 vanes, hat, studs) with
+    // its caliper, pads, pistons and guide pins, 10.5k triangles, CC0 (AI Object Lab "Disc brake
+    // educational model"), self-hosted in img/3d/. The rotor parts go in `disc` (they spin), the
+    // caliper hardware stays on `root`. Materials are ours; the file ships none.
+    var rotorMat = new T.MeshStandardMaterial({ color: 0xe9edf1, metalness: 1, roughness: 0.3, envMapIntensity: 1.55 });
+    var pad = new T.MeshStandardMaterial({ color: 0x26272a, metalness: 0.2, roughness: 0.92 });
+    var vane = new T.MeshStandardMaterial({ color: 0x6a7079, metalness: 1, roughness: 0.58 });
+    var hubMat = new T.MeshStandardMaterial({ color: 0x2b2e33, metalness: 0.9, roughness: 0.5 });
+    var hose = new T.MeshStandardMaterial({ color: 0x121315, metalness: 0, roughness: 0.7 });
+    function addModel(gltf) {
+      var S = 1 / 2.15, parts = [];
+      gltf.scene.traverse(function (o) { if (o.isMesh) parts.push(o); });
+      parts.forEach(function (m) {
+        var n = m.name, mat;
+        if (/^rotor_/.test(n)) mat = rotorMat;
+        else if (/^vent_vane/.test(n)) mat = vane;
+        else if (/^hub_bell|^axle_opening/.test(n)) mat = hubMat;
+        else if (/^wheel_stud|^lug_recess|^guide_pin|^hydraulic_piston/.test(n)) mat = chrome;
+        else if (/^surface_mark/.test(n)) mat = steelDark;
+        else if (/friction_pad|pad_backing/.test(n)) mat = pad;
+        else if (/^brake_hose/.test(n)) mat = hose;
+        else mat = red;                                   // caliper_body
+        m.material = mat;
+        if (m.geometry && !m.geometry.attributes.normal) m.geometry.computeVertexNormals();   // the file ships none (unlit = black)
+        var spins = /^(rotor_|vent_vane|hub_bell|axle_opening|wheel_stud|lug_recess|surface_mark)/.test(n);
+        m.parent.remove(m);
+        m.scale.setScalar(S);
+        (spins ? disc : root).add(m);
+      });
+    }
+    function addProcedural() {
+    // Fallback (no GLTFLoader / model file): a drilled disc + caliper built from plain geometry.
     // Friction ring: outer R 1, hub opening .44, two staggered rows of cross-drilled holes.
     var ringShape = new T.Shape(); ringShape.absarc(0, 0, 1, 0, Math.PI * 2, false);
     var hub = new T.Path(); hub.absarc(0, 0, 0.44, 0, Math.PI * 2, true); ringShape.holes.push(hub);
@@ -123,7 +159,31 @@
       var bolt = new T.Mesh(new T.CylinderGeometry(0.055, 0.055, 0.06, 6), chrome);
       bolt.rotation.x = Math.PI / 2; bolt.position.set(Math.cos(a) * 0.93, Math.sin(a) * 0.93, 0.30); root.add(bolt);
     });
+    }
 
+    // Load the model, then start. Any failure (loader script, file, parse) falls back to the
+    // procedural disc, so the hero never ends up empty.
+    var started = false;
+    function begin(gltf) {
+      if (started) return; started = true;
+      try { if (gltf) addModel(gltf); else addProcedural(); }
+      catch (e) { while (disc.children.length) disc.remove(disc.children[0]); while (root.children.length > 1) root.remove(root.children[1]); addProcedural(); }
+      start();
+    }
+    function loadModel() {
+      var s = document.createElement('script');
+      s.src = LOADER_SRC; s.integrity = LOADER_SRI; s.crossOrigin = 'anonymous'; s.async = true;
+      s.onerror = function () { begin(null); };
+      s.onload = function () {
+        try { new T.GLTFLoader().load(MODEL_URL, begin, undefined, function () { begin(null); }); }
+        catch (e) { begin(null); }
+      };
+      document.head.appendChild(s);
+      setTimeout(function () { begin(null); }, 8000);   // slow network: show the simple disc rather than nothing
+    }
+    loadModel();
+
+    function start() {
     root.rotation.set(0.22, -0.5, 0);
 
     // Sizing follows the box (CSS decides how big it is).
@@ -171,6 +231,7 @@
     box.classList.add('is-on');
     setRun(true);
     canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); running = false; if (box.parentNode) box.parentNode.removeChild(box); });
+    }
   }
 
   // Start once the page has settled, on a wide enough screen (the CSS hides the box on phones).
