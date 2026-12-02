@@ -8,8 +8,9 @@
  *     $env:SUPABASE_SERVICE_ROLE_KEY = "<service_role key>"
  *     node scripts/upload-product-photos.js "C:\Users\mukke\Documents\product-photo-cutouts"
  *
- * The service_role key is on the Supabase dashboard (Project Settings -> API
- * Keys -> service_role, "Reveal"). It is a SECRET: run this yourself, in your
+ * The key is on the Supabase dashboard (Project Settings -> API Keys -> "Secret
+ * keys" -> default, click the copy icon; the old "service_role" key also works).
+ * It is a SECRET: run this yourself, in your
  * own terminal, never paste the key into a chat. It is only read from the
  * environment and is not stored anywhere.
  *
@@ -43,7 +44,9 @@ async function upload(f) {
   const body = fs.readFileSync(path.join(dir, f));
   const res = await fetch(`${url}/storage/v1/object/${BUCKET}/${f}`, {
     method: 'POST',
-    headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'image/webp', 'x-upsert': 'true', 'Cache-Control': 'max-age=31536000' },
+    // New-style secret keys (sb_secret_...) are not JWTs: send them as `apikey` only. Legacy service_role JWTs also go in Authorization.
+    headers: Object.assign({ apikey: key, 'Content-Type': 'image/webp', 'x-upsert': 'true', 'Cache-Control': 'max-age=31536000' },
+      key.startsWith('sb_secret_') ? {} : { Authorization: 'Bearer ' + key }),
     body,
   });
   if (!res.ok) throw new Error(res.status + ' ' + (await res.text()).slice(0, 120));
