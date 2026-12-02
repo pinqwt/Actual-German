@@ -339,14 +339,14 @@ body.v3 {
 .v3 .cat-card:hover { border-color: var(--rd-text); box-shadow: inset 0 -5px 0 var(--rd-red), 0 20px 32px -24px rgba(20, 23, 26, .5); }
 .v3 .cat-card:hover .cat-icon { color: var(--rd-red-dk); }
 .v3 .cat-card[data-cat] { background-repeat: no-repeat !important; background-size: auto 44% !important; background-position: center 9% !important; }
-/* 2026-12-01 (owner: use the Magento photos): the six tiles that have products now show a real Magento product photo (img/categories/mg-<slug>.jpg, resized copies, white backing so they sit on the white tile). */
-.v3 .cat-card[data-cat="engine"]      { background-image: url('../../img/categories/mg-engine.jpg') !important; }
-.v3 .cat-card[data-cat="brakes"]      { background-image: url('../../img/categories/mg-brakes.jpg') !important; }
-.v3 .cat-card[data-cat="suspension"]  { background-image: url('../../img/categories/mg-suspension.jpg') !important; }
-.v3 .cat-card[data-cat="filters"]     { background-image: url('../../img/categories/mg-filters.jpg') !important; }
-.v3 .cat-card[data-cat="oils-fluids"] { background-image: url('../../img/categories/mg-oils-fluids.jpg') !important; }
+/* 2026-12-01 (owner: use the Magento photos): the six tiles that have products now show a real Magento product photo (img/parts/mg-*.webp, background-removed cut-outs). */
+.v3 .cat-card[data-cat="engine"]      { background-image: url('../../img/parts/mg-engine.webp') !important; }
+.v3 .cat-card[data-cat="brakes"]      { background-image: url('../../img/parts/mg-brake-disc.webp') !important; }
+.v3 .cat-card[data-cat="suspension"]  { background-image: url('../../img/parts/mg-suspension.webp') !important; }
+.v3 .cat-card[data-cat="filters"]     { background-image: url('../../img/parts/mg-oil-filter.webp') !important; }
+.v3 .cat-card[data-cat="oils-fluids"] { background-image: url('../../img/parts/mg-oil.webp') !important; }
 .v3 .cat-card[data-cat="electrical"]  { background-image: url('../../img/parts/bosch-spark-plug.webp') !important; }
-.v3 .cat-card[data-cat="cooling"]     { background-image: url('../../img/categories/mg-cooling.jpg') !important; }
+.v3 .cat-card[data-cat="cooling"]     { background-image: url('../../img/parts/mg-condenser.webp') !important; }
 .v3 .cat-card[data-cat="transmission"]{ background-image: url('../../img/parts/lemforder-control-arm.webp') !important; }
 .v3 .cat-card[data-cat="body-lights"] { background-image: url('../../img/parts/audi-headlight.webp') !important; }
 .v3 .cat-card[data-cat="accessories"] { background-image: url('../../img/parts/front-bumper.webp') !important; }

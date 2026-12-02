@@ -86,3 +86,13 @@ body.v3 {
   .fx-rv { opacity: 1; transform: none; transition: none; }
   .v3 .v3-btn-solid:hover::after, .v3 .rd-btn-red:hover::after { transition: none; }
 }
+
+/* EMPTY CATEGORIES HIDDEN (2026-12-02, owner: "hide the empty categories"). The catalogue is Magento products that have a photo, and it only reaches 6 categories
+   (engine, brakes, suspension, filters, cooling, oils-fluids). These five have no products, so their tiles and filter pills are hidden here (flicker-free) AND
+   in the DB (expert_settings.cat_hidden) so the admin panel shows the same. To bring one back: delete its selectors here AND remove it from cat_hidden. */
+.v3 .cat-card[data-cat="electrical"], .v3 .cat-card[data-cat="transmission"], .v3 .cat-card[data-cat="exhaust"],
+.v3 .cat-card[data-cat="body-lights"], .v3 .cat-card[data-cat="accessories"],
+.v3 .pill[data-filter="electrical"], .v3 .pill[data-filter="transmission"], .v3 .pill[data-filter="exhaust"],
+.v3 .pill[data-filter="body-lights"], .v3 .pill[data-filter="accessories"] { display: none !important; }
+/* With 5 tiles gone the last row would end half empty on desktop: let "All parts" fill it. */
+@media (min-width: 900px) { .v3 .cat-card[data-cat="all"] { grid-column: span 3; } }
