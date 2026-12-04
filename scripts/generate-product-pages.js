@@ -60,12 +60,29 @@ function readSupabaseConfig() {
   return { SB_URL, SB_KEY };
 }
 
+// PostgREST returns at most 1000 rows per request (the project's max-rows),
+// silently, with HTTP 200 — so a 1,470-product catalog used to lose its last
+// 470 products from the sitemap and the product pages. Page with a Range
+// header until a short page comes back, ordering by the selected columns so
+// pages never overlap or skip rows.
+const SB_PAGE = 1000;
 async function sbGet(SB_URL, SB_KEY, query) {
-  const res = await fetch(SB_URL + '/rest/v1/' + query, {
-    headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }
-  });
-  if (!res.ok) throw new Error('Supabase ' + query + ' -> HTTP ' + res.status);
-  return res.json();
+  const sel = /(?:^|[?&])select=([^&]+)/.exec(query);
+  const q = sel && !/(?:^|[?&])order=/.test(query) ? query + '&order=' + sel[1] : query;
+  const out = [];
+  for (let from = 0; ; from += SB_PAGE) {
+    const res = await fetch(SB_URL + '/rest/v1/' + q, {
+      headers: {
+        apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY,
+        'Range-Unit': 'items', Range: from + '-' + (from + SB_PAGE - 1)
+      }
+    });
+    if (!res.ok) throw new Error('Supabase ' + query + ' -> HTTP ' + res.status);
+    const rows = await res.json();
+    if (!Array.isArray(rows)) return rows;
+    out.push(...rows);
+    if (rows.length < SB_PAGE) return out;
+  }
 }
 
 // Soft wrapper: for tables whose absence shouldn't kill the whole regen
