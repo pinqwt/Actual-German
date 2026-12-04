@@ -100,19 +100,17 @@ var DEFAULT_COLLAGE = 'img/services/collage';
 // The seams were measured by scanning the source for the strongest luminance
 // discontinuity inside each expected band — do that again if the picture is
 // ever replaced, don't eyeball it.
+// 2026-12-05 (owner): the picture was replaced by the shopfront + shelves collage
+// and only TWO titles are written on it — Retail (top-left, the shopfront) and
+// Wholesale (bottom-left, the stock shelves). The top-right and bottom-right
+// photos carry no label on purpose.
 var DEFAULT_BANDS = [
-  { id: 'q-brakes',   box: [0, 0, 44.1, 50.8],
-    name: 'Brake Service',
-    sub: 'Pads, discs & wear sensors — bedded in and road tested' },
-  { id: 'q-diag',     box: [44.1, 0, 55.9, 50.8],
-    name: 'Computer Diagnostics',
-    sub: 'Full scan on the lift — every module, codes explained' },
-  { id: 'q-oil',      box: [0, 50.8, 65.2, 49.2],
-    name: 'Oil & Filter Service',
-    sub: "Your engine's exact oil spec, new filter, light reset" },
-  { id: 'q-repairs',  box: [65.2, 58.9, 34.8, 41.1],
-    name: 'Servicing & Repairs',
-    sub: 'Mercedes · BMW · Audi · VW · Porsche' }
+  { id: 'q-retail',    box: [0, 0, 59.1, 52.9],
+    name: 'Retail',
+    sub: 'German car parts, over the counter' },
+  { id: 'q-wholesale', box: [0, 52.9, 50.4, 47.1],
+    name: 'Wholesale',
+    sub: 'Bulk and trade supply for garages and workshops' }
 ];
 
 // Fallback if a stored row has no boxes: an even quartering. Wrong for THIS
@@ -140,20 +138,27 @@ var EVEN_BOXES = [[0, 0, 50, 50], [50, 0, 50, 50], [0, 50, 50, 50], [50, 50, 50,
 // ONLY this table — boxes, clip-paths and caption lifts are derived from it.
 // Stored per-label boxes are IGNORED for this picture (old rows may still hold
 // the earlier rectangles); they are still used for a custom/remote picture.
-var COLLAGE_W = 1920, COLLAGE_H = 1080;
+// ⚠️ 2026-12-05: THIS TABLE NOW DESCRIBES THE NEW PICTURE (img/services/src/
+// collage-retail-wholesale.png, 1596x986) — the 1920x1080 seam notes above are
+// history. Measured the same way (per-row red-stripe fit + white-row scan): ONE
+// slanted red/white stripe runs the full height, centre line
+//   x = 942.5 - 0.265 * y          -> (942.5,0) (814.6,482.5) (804.2,522) (681.2,986)
+// with a white horizontal seam at y = 522 left of it and y = 482.5 right of it.
+// The polygons split along the stripe's centre line and tile with no overlap.
+var COLLAGE_W = 1596, COLLAGE_H = 986;
 var COLLAGE_POLYS = [
-  // 0 top-left: brakes
-  [[0, 0], [847, 0], [847, 550], [0, 550]],
-  // 1 top-right: diagnostics (has the strip down the slanted seam: a notch at its bottom-left)
-  [[847, 0], [1920, 0], [1920, 636], [1147.2, 636], [1169.6, 550], [847, 550]],
-  // 2 bottom-left: oil service
-  [[0, 550], [1169.6, 550], [1031.8, 1080], [0, 1080]],
-  // 3 bottom-right: servicing & repairs
-  [[1147.2, 636], [1920, 636], [1920, 1080], [1031.8, 1080]]
+  // 0 top-left: the shopfront (Retail)
+  [[0, 0], [942.5, 0], [804.2, 522], [0, 522]],
+  // 1 top-right: blue-box shelves (no label)
+  [[942.5, 0], [1596, 0], [1596, 482.5], [814.6, 482.5]],
+  // 2 bottom-left: red-box shelves (Wholesale)
+  [[0, 522], [804.2, 522], [681.2, 986], [0, 986]],
+  // 3 bottom-right: the shopfront sign (no label)
+  [[814.6, 482.5], [1596, 482.5], [1596, 986], [681.2, 986]]
 ];
 // Photo for each label, by its stable id (so a hidden label cannot shift the
 // others onto the wrong photo). Unknown ids fall back to reading order.
-var COLLAGE_POLY_BY_ID = { 'q-brakes': 0, 'q-diag': 1, 'q-oil': 2, 'q-repairs': 3 };
+var COLLAGE_POLY_BY_ID = { 'q-retail': 0, 'q-wholesale': 2 };
 
 // Largest y the polygon reaches on the vertical line x, i.e. where its bottom
 // edge is in that column.
@@ -234,27 +239,19 @@ function renderServiceCollage(collage, labels) {
   if (!collage || !labels.length) { wrap.innerHTML = ''; wrap.style.display = 'none'; return; }
   wrap.style.display = '';
 
-  var BOOK = _svcT('svc_book', 'Book on WhatsApp');
-  var ALT  = _svcT('svc_collage_alt', 'Our workshop: brakes, diagnostics, oil service and general repairs');
+  var BOOK = 'Message us on WhatsApp';
+  var ALT  = _svcT('svc_collage_alt', 'German Expert: our shopfront and stock shelves, retail and wholesale');
   var isRemote = /^https?:\/\//i.test(collage);
   var img = isRemote
     ? '<img src="' + encodeHtmlSvc(collage) + '" alt="' + encodeHtmlSvc(ALT) + '" loading="lazy" decoding="async" />'
     : '<img src="' + encodeHtmlSvc(collage) + '.webp" ' +
-        'srcset="' + encodeHtmlSvc(collage) + '-sm.webp 960w, ' + encodeHtmlSvc(collage) + '.webp 1920w" ' +
+        // Native widths of the source (800 / 1596), never upscaled.
+        'srcset="' + encodeHtmlSvc(collage) + '-sm.webp 800w, ' + encodeHtmlSvc(collage) + '.webp 1596w" ' +
         // Edge to edge at every width, so the picture IS the viewport.
         'sizes="100vw" ' +
         'alt="' + encodeHtmlSvc(ALT) + '" loading="lazy" decoding="async" />';
-
-  // PHONE VERSION: the owner supplied a separate portrait 2x2 collage for
-  // narrow screens (img/services/collage-phone*.jpg). Same breakpoint as the
-  // 700px rules in 12-services.css, which also re-place the labels on an even
-  // grid. Only for the built-in local collage path — a remote/custom picture
-  // has no phone twin, and a missing <source> file would not fall back.
-  if (!isRemote && collage === DEFAULT_COLLAGE) {
-    img = '<picture>' +
-      '<source media="(max-width: 700px)" srcset="' + encodeHtmlSvc(collage) + '-phone-sm.jpg 640w, ' + encodeHtmlSvc(collage) + '-phone.jpg 1122w" sizes="100vw" />' +
-      img + '</picture>';
-  }
+  // (The separate portrait PHONE collage was removed 2026-12-05: the new picture
+  // is used whole on every screen, with the same polygon labels.)
 
   var builtIn = !isRemote && collage === DEFAULT_COLLAGE;
   var quads = labels.map(function (b, i) {
@@ -291,8 +288,8 @@ function renderServiceCollage(collage, labels) {
 function bookBand(idx) {
   var b = _servicesConfig().bands[idx];
   if (!b) return;
-  var msg = 'Hi German Expert, I would like to book:\n\n🔧 *' + b.name + '*\n\n' +
-            'My car: (make / model / year)\nPreferred day & time:';
+  var msg = 'Hi German Expert, I would like to enquire about:\n\n🔧 *' + b.name + '*\n\n' +
+            'What I need (car make / model / year, part or quantity):';
   window.open('https://wa.me/' + SHOP_WA + '?text=' + encodeURIComponent(msg), '_blank');
 }
 

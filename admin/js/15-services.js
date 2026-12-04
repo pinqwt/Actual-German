@@ -66,17 +66,15 @@ var SVC_ICONS = [
 // The collage photo and the four labels written over its quadrants. Mirrors
 // DEFAULT_COLLAGE / DEFAULT_BANDS in code/js/09-services.js — change both.
 // "collage" is the path WITHOUT the extension: the storefront derives
-// <base>.webp (1600w) and <base>-sm.webp (800w) from it.
+// <base>.webp (1596w) and <base>-sm.webp (800w) from it.
+// 2026-12-05: two labels only (Retail = top-left shopfront, Wholesale =
+// bottom-left shelves) on the new shopfront + shelves picture.
 var ADMIN_DEFAULT_COLLAGE = 'img/services/collage';
 var ADMIN_DEFAULT_BANDS = [
-  { id:'q-brakes',  name:'Brake Service',
-    sub:'Pads, discs & wear sensors — bedded in and road tested' },
-  { id:'q-diag',    name:'Computer Diagnostics',
-    sub:'Full scan on the lift — every module, codes explained' },
-  { id:'q-oil',     name:'Oil & Filter Service',
-    sub:"Your engine's exact oil spec, new filter, light reset" },
-  { id:'q-repairs', name:'Servicing & Repairs',
-    sub:'Mercedes · BMW · Audi · VW · Porsche' }
+  { id:'q-retail',    name:'Retail',
+    sub:'German car parts, over the counter' },
+  { id:'q-wholesale', name:'Wholesale',
+    sub:'Bulk and trade supply for garages and workshops' }
 ];
 
 var _svcCfg   = { enabled: true, intro: {}, items: [], bands: [], collage: '' };
@@ -156,16 +154,18 @@ function renderBandsEditor() {
 
   if (!_svcCfg.bands.length) {
     list.innerHTML = '<div class="svc-adm-empty"><i class="fa fa-font"></i>' +
-      '<p>No labels on the collage. <button type="button" class="svc-adm-link" onclick="bandRestoreDefaults()">Put the four original labels back</button>.</p></div>';
+      '<p>No labels on the collage. <button type="button" class="svc-adm-link" onclick="bandRestoreDefaults()">Put the Retail and Wholesale labels back</button>.</p></div>';
     return;
   }
 
-  var CORNER = ['Top left', 'Top right', 'Bottom left', 'Bottom right'];
+  // The photo a label sits on is fixed by its id (see COLLAGE_POLY_BY_ID in
+  // code/js/09-services.js), not by its position in this list.
+  var CORNER_BY_ID = { 'q-retail': 'Top left (shopfront)', 'q-wholesale': 'Bottom left (shelves)' };
 
   list.innerHTML = _svcCfg.bands.map(function (b, i) {
     return '' +
     '<div class="svc-adm-card svc-adm-quad' + (b.active ? '' : ' is-off') + '">' +
-      '<div class="svc-adm-quad-pos">' + encodeHtml(CORNER[i] || ('#' + (i + 1))) + '</div>' +
+      '<div class="svc-adm-quad-pos">' + encodeHtml(CORNER_BY_ID[b.id] || ('#' + (i + 1))) + '</div>' +
       '<div class="svc-adm-band-body">' +
         '<div class="svc-adm-top">' +
           '<input class="svc-adm-name" type="text" value="' + encodeHtml(b.name) + '" placeholder="What we do here (e.g. Brake Service)" oninput="bandSet(' + i + ',\'name\',this.value)" />' +
@@ -212,7 +212,7 @@ function bandMove(i, dir) {
 }
 
 function bandRestoreDefaults() {
-  if (_svcCfg.bands.length && !confirm('Replace the four collage labels with the originals?')) return;
+  if (_svcCfg.bands.length && !confirm('Replace the collage labels with Retail and Wholesale?')) return;
   _svcCfg.bands = ADMIN_DEFAULT_BANDS.map(_svcNormalizeBand);
   if (!_svcCfg.collage) _svcCfg.collage = ADMIN_DEFAULT_COLLAGE;
   _svcDirty = true;
