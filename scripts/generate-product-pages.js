@@ -206,6 +206,20 @@ function esc(s) {
 function isHttp(u) { return typeof u === 'string' && (u.startsWith('http://') || u.startsWith('https://')); }
 function clip(s, n) { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s; }
 
+// The shop moved from Kuwait to Sharjah (2026-12-05), but the products table still
+// carries old Kuwait copy ("Expert Hardware Kuwait" in descriptions, hundreds of
+// "<thing> Kuwait" search keywords). Google was showing it, so the generated pages
+// scrub it instead of repeating it. The DB text itself is left alone.
+const KUWAIT_RE = /kuwait|salmiya|farwaniya|jahra|ahmadi|fahaheel|hawally|mangaf|fintas|khaitan|shuwaikh/i;
+function scrubKeywords(k) {
+  const list = Array.isArray(k) ? k : String(k || '').split(',');
+  return list.map(function (x) { return String(x).trim(); })
+    .filter(function (x) { return x && !KUWAIT_RE.test(x); }).join(', ');
+}
+function scrubCopy(t) {
+  return String(t || '').replace(/Expert Hardware Kuwait/gi, 'German Expert').replace(/Kuwait/g, 'Sharjah');
+}
+
 function skuLabel(id, skuMap) {
   const val = skuMap[String(id)];
   if (val === undefined || val === null || val === '') return 'SKU-' + String(id).padStart(4, '0');
@@ -465,10 +479,10 @@ async function main() {
       category: (row.category || '').toLowerCase().replace(/[\s_]+/g, '-'),
       price: parseFloat(row.price) || 0,
       priceHidden: !!data.hiddenPrices[String(id)],
-      desc: row.description || row.desc || '',
+      desc: scrubCopy(row.description || row.desc || ''),
       image: rawImg,
       sku: skuLabel(id, data.skuMap),
-      keywords: data.keywords[String(id)] || '',
+      keywords: scrubKeywords(data.keywords[String(id)]),
       makes: Array.isArray(data.fitmentMap[String(id)]) ? data.fitmentMap[String(id)] : [],
       variants: Array.isArray(data.variantMap[String(id)]) ? data.variantMap[String(id)] : [],
       availability: (qty !== null && qty <= 0) ? 'out-of-stock' : 'in-stock',
