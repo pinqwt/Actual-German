@@ -37,6 +37,7 @@ async function loadOrders(showToastMsg) {
 }
 
 function renderOrdersTab() {
+  if (!document.getElementById('ordStats')) return;   // Orders tab removed 2026-12-05
   var filter = document.getElementById('ordStatusFilter') ? document.getElementById('ordStatusFilter').value : 'all';
   var q      = (document.getElementById('ordSearch') ? document.getElementById('ordSearch').value : '').toLowerCase();
   var list   = _allOrders.filter(function(o){

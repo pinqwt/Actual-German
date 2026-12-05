@@ -318,7 +318,10 @@ async function loadFromSupabase() {
   if (c.error) {
         console.warn('Products load failed:', c.error);
   } else if (Array.isArray(c.data)) {
-        _customProductRows = c.data;
+        // The table also holds the owner's hardware-business products. They are never
+        // deleted, just not shown here (same list as _HARDWARE_CATS on the storefront).
+        var _HW_CATS = ['cant-find-new','cant-find-products','hand-tools','tools','construction','safety','tape','fastener','filter','door-handle','household','plumbing-fitting','hardware','spray-adhesive','paint-tool','gardening','trolley-caster','sanitary','disc','marhaba','big-red'];
+        _customProductRows = c.data.filter(function(r) { return _HW_CATS.indexOf(String(r.category || '').toLowerCase().trim()) === -1; });
         // Fix any conflicting IDs (Supabase auto-increment starts at 1, conflicts with base IDs 1-60)
       await _fixCustomProductIds();
         console.log('Custom products ready:', _customProductRows.length);

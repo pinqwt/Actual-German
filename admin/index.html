@@ -73,9 +73,6 @@
     <button class="tab-btn" id="tabDeleted" onclick="switchTab('deleted')">
       <i class="fa fa-trash"></i> Deleted
     </button>
-    <button class="tab-btn" id="tabOrders" onclick="switchTab('orders')">
-      <i class="fa fa-receipt"></i> Orders <span id="ordBadge" style="background:var(--orange);color:#fff;font-size:9px;font-weight:900;padding:2px 6px;border-radius:20px;margin-left:2px;display:none"></span>
-    </button>
     <button class="tab-btn" id="tabReports" onclick="switchTab('reports')">
       <i class="fa fa-file-excel"></i> Reports
     </button>
@@ -237,48 +234,6 @@
     </div>
   </div>
 
-  <!-- ORDERS SECTION -->
-  <div id="ordersSection" class="main">
-    <div class="table-top" style="margin-bottom:16px">
-      <h2><i class="fa fa-receipt" style="color:var(--orange);margin-right:8px"></i>Customer Orders</h2>
-      <div class="ctrl-right ord-filter-row">
-        <select class="ord-status-sel" id="ordStatusFilter" onchange="renderOrdersTab()">
-          <option value="all">All Orders</option>
-          <option value="pending">Pending</option>
-          <option value="confirmed">Confirmed</option>
-          <option value="delivered">Delivered</option>
-          <option value="cancelled">Cancelled</option>
-        </select>
-        <div class="search-bar"><i class="fa fa-search" style="color:#aaa"></i><input type="text" id="ordSearch" placeholder="Search name or phone..." oninput="renderOrdersTab()" /></div>
-        <button class="ord-refresh-btn" onclick="loadOrders(true)"><i class="fa fa-sync-alt"></i> Refresh</button>
-        <button class="rpt-export-btn" onclick="exportOrdersExcel()" style="font-size:12px"><i class="fa fa-download"></i> Export Excel</button>
-      </div>
-    </div>
-    <div class="ord-stats" id="ordStats"></div>
-    <div class="ord-card">
-      <div class="ord-header">
-        <h3><i class="fa fa-users"></i> All Customer Orders</h3>
-        <span id="ordCountLbl" style="color:rgba(255,255,255,0.4);font-size:11px"></span>
-      </div>
-      <div class="ord-tbl-wrap">
-        <table class="ord-tbl">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Date &amp; Time</th>
-              <th>Customer</th>
-              <th>Delivery Address</th>
-              <th>Items Ordered</th>
-              <th>Total AED</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="ordTblBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
 
   <!-- REPORTS SECTION -->
   <div id="reportsSection" class="main">

@@ -228,9 +228,10 @@ async function sbFetchAllWithRetry(baseUrl, headers, retries) {
 let _sbStock    = {};
 let _sbPhotos   = {};
 // The products table also holds leftover hardware-store rows (household water filters,
-// sanitary ware...). Only the car categories are shown; keep in step with CAT_DEFS.
-const _CAR_CAT_SLUGS = ['engine','brakes','suspension','filters','electrical','cooling','oils-fluids','transmission','exhaust','body-lights','accessories'];
-function _isCarPart(r) { return !r.hidden && _CAR_CAT_SLUGS.indexOf(String(r.category || '').toLowerCase().replace(/[\s_]+/g, '-')) !== -1; }
+// sanitary ware...). Those rows are NEVER deleted (owner's hardware business), only hidden
+// here by category. Same list in admin/js/01-core-data.js and scripts/generate-product-pages.js.
+const _HARDWARE_CATS = ['cant-find-new','cant-find-products','hand-tools','tools','construction','safety','tape','fastener','filter','door-handle','household','plumbing-fitting','hardware','spray-adhesive','paint-tool','gardening','trolley-caster','sanitary','disc','marhaba','big-red'];
+function _isCarPart(r) { return !r.hidden && _HARDWARE_CATS.indexOf(String(r.category || '').toLowerCase().trim()) === -1; }
 let _customProds = [];      // admin-added products from jain_products table
 let _hiddenIds   = new Set(); // base product IDs hidden by admin
 // Category slugs where the admin chose "also hide all its products" (not

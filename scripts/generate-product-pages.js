@@ -30,7 +30,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const buildLandingPages = require('./landing-pages');
-const CAR_CATS = buildLandingPages.CATEGORIES.map((c) => c.slug);
+const HARDWARE_CATS = ['cant-find-new', 'cant-find-products', 'hand-tools', 'tools', 'construction', 'safety', 'tape', 'fastener', 'filter', 'door-handle', 'household', 'plumbing-fitting', 'hardware', 'spray-adhesive', 'paint-tool', 'gardening', 'trolley-caster', 'sanitary', 'disc', 'marhaba', 'big-red'];
 
 const ROOT = path.resolve(__dirname, '..');
 // SEO_OUT redirects output to a scratch dir for local testing; unset in
@@ -465,8 +465,9 @@ async function main() {
     if (row.hidden === true) { skipped++; continue; }
     if (hiddenSet.has(id)) { skipped++; continue; }
     // The products table also holds ~1,600 leftover hardware-store rows (household water
-    // filters, sanitary ware...). This is a car-parts shop, so only the car categories get pages.
-    if (CAR_CATS.indexOf((row.category || '').toLowerCase().replace(/[\s_]+/g, '-')) === -1) { skipped++; continue; }
+    // filters, sanitary ware...). They are never deleted, just given no pages. Same list as
+    // _HARDWARE_CATS in code/js/01-config-data.js.
+    if (HARDWARE_CATS.indexOf(String(row.category || '').toLowerCase().trim()) !== -1) { skipped++; continue; }
 
     const rawImg = photoMap[id] || row.img_url || row.image || row.img || '';
     const qty = (stockMap[id] !== undefined) ? stockMap[id] : null;
