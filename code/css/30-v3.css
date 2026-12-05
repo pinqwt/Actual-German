@@ -367,6 +367,24 @@ body.v3 {
   .v3 .rd-brand-row img { max-height: 48px; max-width: 90%; }
   .v3 .rd-brand-row .is-square img { max-height: 78px; }
 }
+/* iTrust is the shop's MAIN brand (owner 2026-12-05): the biggest of the four everywhere.
+   On phones it also moves up beside Remsa (top row); desktop order is unchanged. */
+.v3 .rd-brand-row .is-main img { max-height: 150px; max-width: 260px; }
+/* Desktop: keep all four on ONE line (the bigger iTrust pushed Lemförder down a row at
+   1280px); logos shrink a little together when the column is narrower. */
+@media (min-width: 769px) {
+  .v3 .rd-brand-row { flex-wrap: nowrap; gap: 28px 24px; }
+  .v3 .rd-brand-row > li { min-width: 0; }
+  .v3 .rd-brand-row img { max-width: min(230px, 100%); }
+  .v3 .rd-brand-row .is-main img { max-width: min(260px, 100%); }
+}
+@media (max-width: 768px) {
+  .v3 .rd-brand-row .is-main img { max-height: 124px; max-width: 94%; }
+  .v3 .rd-brand-row > li:nth-child(1) { order: 1; }
+  .v3 .rd-brand-row > li.is-main { order: 2; }
+  .v3 .rd-brand-row > li:nth-child(2) { order: 3; }
+  .v3 .rd-brand-row > li:nth-child(4) { order: 4; }
+}
 
 /* Workshop services: white -------------------------------------------------- */
 .v3 #services { background: #fff; border-top: 1px solid var(--rd-line); border-bottom: 1px solid var(--rd-line); color: var(--rd-text); }
