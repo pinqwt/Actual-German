@@ -139,7 +139,7 @@ function shareProduct(id) {
   var p = getAllProducts().find(function(x){ return x.id === id; });
   if (!p) return;
   var url = SITE_URL;
-  var msg = '🚗 *' + p.name + '*\n💰 ' + fmtPrice(p.price) + '\n\nCheck it out at German Expert, Kuwait:\n' + url;
+  var msg = '🚗 *' + p.name + '*\n💰 ' + fmtPrice(p.price) + '\n\nCheck it out at German Expert, Sharjah:\n' + url;
   window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
 }
 

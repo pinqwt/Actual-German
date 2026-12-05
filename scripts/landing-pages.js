@@ -1,12 +1,12 @@
 /*
- * landing-pages.js — static SEO landing pages for German Expert (Kuwait).
+ * landing-pages.js — static SEO landing pages for German Expert (Sharjah).
  * ---------------------------------------------------------------------------
  * Required by generate-product-pages.js, which passes in the live catalog and
  * writes whatever this returns. Pure functions, no I/O, no dependencies.
  *
- *   make/<make>.html            one per car make        ("BMW spare parts in Kuwait")
- *   make/<make>-<model>.html    one per model           ("BMW 3 Series spare parts in Kuwait")
- *   category/<slug>.html        one per part category   ("Brake parts in Kuwait")
+ *   make/<make>.html            one per car make        ("BMW spare parts in Sharjah")
+ *   make/<make>-<model>.html    one per model           ("BMW 3 Series spare parts in Sharjah")
+ *   category/<slug>.html        one per part category   ("Brake parts in Sharjah")
  *
  * The make -> model -> generation data is the old WordPress site category
  * tree (scripts/data/vehicle-tree.json). The pages carry real, visible copy,
@@ -34,7 +34,7 @@ const CATEGORIES = [
   { slug: 'electrical', label: 'Electrical parts', ar: 'الكهرباء', groups: ['Electrical system', 'Heating and ventilation'],
     items: [], blurb: 'Alternators, spark plugs, ignition coils, blower motors and other electrical parts.' },
   { slug: 'cooling', label: 'Cooling and A/C parts', ar: 'قطع التبريد والتكييف', groups: ['Engine cooling system', 'Air conditioning (A/C)'],
-    items: [], blurb: 'Radiators, water pumps, thermostats, expansion tanks and A/C parts — important for Kuwait summers.' },
+    items: [], blurb: 'Radiators, water pumps, thermostats, expansion tanks and A/C parts — important for Sharjah summers.' },
   { slug: 'oils-fluids', label: 'Oils and fluids', ar: 'الزيوت والسوائل', groups: [],
     items: ['Engine oil', 'Coolant / antifreeze', 'Brake fluid', 'Gear and transmission oil'],
     blurb: 'Engine oils, coolant and other fluids for servicing your car.' },
@@ -77,9 +77,9 @@ module.exports = function buildLandingPages(ctx) {
       mainEntity: o.faq.map((f) => ({ '@type': 'Question', name: f[0], acceptedAnswer: { '@type': 'Answer', text: f[1] } }))
     };
     const coll = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: o.h1, description: o.desc, url: o.url, inLanguage: 'en',
-      isPartOf: { '@type': 'WebSite', name: 'German Expert Auto Spare Parts Co. Kuwait', url: SITE_BASE },
-      about: { '@type': 'AutoPartsStore', name: 'German Expert Auto Spare Parts Co. Kuwait', telephone: '+971 52 536 4791',
-        address: { '@type': 'PostalAddress', streetAddress: 'Shuwaikh Industrial Area', addressLocality: 'Kuwait', postalCode: '42415', addressCountry: 'KW' } } };
+      isPartOf: { '@type': 'WebSite', name: 'German Expert Auto Spare Parts Co. Sharjah', url: SITE_BASE },
+      about: { '@type': 'AutoPartsStore', name: 'German Expert Auto Spare Parts Co. Sharjah', telephone: '+971 52 536 4791',
+        address: { '@type': 'PostalAddress', addressLocality: 'Sharjah', addressRegion: 'Sharjah', addressCountry: 'AE' } } };
     const bc = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs };
     return `<!DOCTYPE html>
 <html lang="en" dir="ltr">
@@ -93,9 +93,9 @@ module.exports = function buildLandingPages(ctx) {
   <link rel="canonical" href="${esc(o.url)}" />
   <meta name="robots" content="index, follow" />
   <meta name="geo.region" content="KW" />
-  <meta name="geo.placename" content="Shuwaikh Industrial Area, Kuwait" />
+  <meta name="geo.placename" content="Sharjah" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="German Expert Auto Spare Parts Co. Kuwait" />
+  <meta property="og:site_name" content="German Expert Auto Spare Parts Co. Sharjah" />
   <meta property="og:title" content="${esc(o.title)}" />
   <meta property="og:description" content="${esc(o.desc)}" />
   <meta property="og:url" content="${esc(o.url)}" />
@@ -147,7 +147,7 @@ ${o.body}
 ${o.faq.map((f) => `      <details><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join('\n')}
     </section>
   </main>
-  <footer><strong>German Expert Auto Spare Parts Co. Kuwait</strong> — authorized auto spare parts distributor, Shuwaikh Industrial Area, Kuwait 42415.
+  <footer><strong>German Expert Auto Spare Parts Co. Sharjah</strong> — authorized auto spare parts distributor, Sharjah, United Arab Emirates.
     Tel +971 52 538 7296 · WhatsApp +971 52 536 4791</footer>
 </body>
 </html>
@@ -159,10 +159,10 @@ ${o.faq.map((f) => `      <details><summary>${esc(f[0])}</summary><p>${esc(f[1])
   const faqCommon = (what) => [
     ['How do I make sure I get the right part for my ' + what + '?',
       'Send us your chassis (VIN) number or a photo of the old part on WhatsApp at +971 52 536 4791 and we will match the exact part number for your ' + what + ' before you buy.'],
-    ['Where can I buy ' + what + ' spare parts in Kuwait?',
-      'German Expert Auto Spare Parts Co. is in Shuwaikh Industrial Area, Kuwait. You can visit us, call +971 52 538 7296, or message us on WhatsApp.'],
-    ['Do you deliver across Kuwait?', 'Yes — message us on WhatsApp with your area and we will confirm the delivery time.'],
-    ['Do you sell genuine parts?', 'We are an authorized distributor of auto spare parts in Kuwait, supplying genuine and OEM-quality parts. Tell us which you prefer and we will quote accordingly.']
+    ['Where can I buy ' + what + ' spare parts in Sharjah?',
+      'German Expert Auto Spare Parts Co. is in Sharjah. You can visit us, call +971 52 538 7296, or message us on WhatsApp.'],
+    ['Do you deliver across Sharjah?', 'Yes — message us on WhatsApp with your area and we will confirm the delivery time.'],
+    ['Do you sell genuine parts?', 'We are an authorized distributor of auto spare parts in Sharjah, supplying genuine and OEM-quality parts. Tell us which you prefer and we will quote accordingly.']
   ];
 
   // ── make pages + model pages ──────────────────────────────────────────────
@@ -173,18 +173,18 @@ ${o.faq.map((f) => `      <details><summary>${esc(f[0])}</summary><p>${esc(f[1])
           `<li><a href="${modelSlug(m, md)}.html">${esc(m.label + ' ' + md.name)}</a></li>`).join('')}</ul></section>`
       : '';
     const trucks = m.trucks ? ' We also stock Mercedes truck and commercial vehicle parts.' : '';
-    const kwEn = [`${m.label} spare parts Kuwait`, `${m.short} auto parts Kuwait`, `${m.label} genuine parts Kuwait`, `${m.short} parts Shuwaikh`,
-      `${m.label} service parts Kuwait`, 'auto spare parts Kuwait', 'German Expert Auto Spare Parts Kuwait'];
+    const kwEn = [`${m.label} spare parts Sharjah`, `${m.short} auto parts Sharjah`, `${m.label} genuine parts Sharjah`, `${m.short} parts Sharjah`,
+      `${m.label} service parts Sharjah`, 'auto spare parts Sharjah', 'German Expert Auto Spare Parts Sharjah'];
     pages.push({
       rel: 'make/' + m.slug + '.html', priority: '0.8', changefreq: 'weekly',
       html: shell({
         url: makeUrl(m),
-        title: clip(`${m.label} Spare Parts in Kuwait | German Expert Shuwaikh`, 65),
-        desc: clip(`Genuine ${m.label} spare parts in Kuwait from German Expert Auto Spare Parts Co., Shuwaikh Industrial Area — brakes, engine, suspension, cooling, electrical and more.`, 158),
-        keywords: kwEn.concat([`قطع غيار ${m.ar} الكويت`, `${m.ar} قطع غيار السيارات الكويت`, 'جيرمان إكسبرت قطع غيار السيارات الكويت']).join(', '),
-        h1: `${m.label} Spare Parts in Kuwait`,
-        ar: `قطع غيار ${m.ar} في الكويت — جيرمان إكسبرت لقطع غيار السيارات`,
-        lead: `German Expert Auto Spare Parts Co. supplies ${esc(m.label)} spare parts from Shuwaikh Industrial Area, Kuwait — service items such as filters and brake pads, and engine, suspension, cooling and electrical parts.${esc(trucks)} Tell us your model and chassis number and we will find the right part.`,
+        title: clip(`${m.label} Spare Parts in Sharjah | German Expert Sharjah`, 65),
+        desc: clip(`Genuine ${m.label} spare parts in Sharjah from German Expert Auto Spare Parts Co., Sharjah — brakes, engine, suspension, cooling, electrical and more.`, 158),
+        keywords: kwEn.concat([`قطع غيار ${m.ar} الشارقة`, `${m.ar} قطع غيار السيارات الشارقة`, 'جيرمان إكسبرت قطع غيار السيارات الشارقة']).join(', '),
+        h1: `${m.label} Spare Parts in Sharjah`,
+        ar: `قطع غيار ${m.ar} في الشارقة — جيرمان إكسبرت لقطع غيار السيارات`,
+        lead: `German Expert Auto Spare Parts Co. supplies ${esc(m.label)} spare parts from Sharjah — service items such as filters and brake pads, and engine, suspension, cooling and electrical parts.${esc(trucks)} Tell us your model and chassis number and we will find the right part.`,
         waText: `Hi, I need parts for my ${m.label}`,
         crumbs: [home, [m.label + ' parts', makeUrl(m)]],
         faq: faqCommon(m.label),
@@ -207,13 +207,13 @@ ${o.faq.map((f) => `      <details><summary>${esc(f[0])}</summary><p>${esc(f[1])
         rel: 'make/' + modelSlug(m, md) + '.html', priority: '0.7', changefreq: 'weekly',
         html: shell({
           url: modelUrl(m, md),
-          title: clip(`${full} Spare Parts in Kuwait | German Expert`, 65),
-          desc: clip(`${full} spare parts in Kuwait${md.gens.length ? ' (' + md.gens.slice(0, 3).join(', ') + (md.gens.length > 3 ? ' and more' : '') + ')' : ''} — German Expert Auto Spare Parts Co., Shuwaikh Industrial Area.`, 158),
-          keywords: [`${full} parts Kuwait`, `${full} spare parts Kuwait`, `${m.short} ${md.name} auto parts Kuwait`, `${m.label} parts Shuwaikh`, 'auto spare parts Kuwait']
-            .concat(md.gens.slice(0, 4).map((g) => `${full} ${g.replace(/\s*\(.*$/, '')} parts Kuwait`)).concat([`قطع غيار ${m.ar} الكويت`]).join(', '),
-          h1: `${full} Spare Parts in Kuwait`,
-          ar: `قطع غيار ${m.ar} ${md.name} في الكويت`,
-          lead: `Looking for ${esc(full)} spare parts in Kuwait? German Expert Auto Spare Parts Co. in Shuwaikh Industrial Area supplies brake, engine, suspension, cooling, electrical and service parts for the ${esc(full)}. Send us your chassis (VIN) number on WhatsApp and we will match the exact part.`,
+          title: clip(`${full} Spare Parts in Sharjah | German Expert`, 65),
+          desc: clip(`${full} spare parts in Sharjah${md.gens.length ? ' (' + md.gens.slice(0, 3).join(', ') + (md.gens.length > 3 ? ' and more' : '') + ')' : ''} — German Expert Auto Spare Parts Co., Sharjah.`, 158),
+          keywords: [`${full} parts Sharjah`, `${full} spare parts Sharjah`, `${m.short} ${md.name} auto parts Sharjah`, `${m.label} parts Sharjah`, 'auto spare parts Sharjah']
+            .concat(md.gens.slice(0, 4).map((g) => `${full} ${g.replace(/\s*\(.*$/, '')} parts Sharjah`)).concat([`قطع غيار ${m.ar} الشارقة`]).join(', '),
+          h1: `${full} Spare Parts in Sharjah`,
+          ar: `قطع غيار ${m.ar} ${md.name} في الشارقة`,
+          lead: `Looking for ${esc(full)} spare parts in Sharjah? German Expert Auto Spare Parts Co. in Sharjah supplies brake, engine, suspension, cooling, electrical and service parts for the ${esc(full)}. Send us your chassis (VIN) number on WhatsApp and we will match the exact part.`,
           waText: `Hi, I need parts for my ${full}`,
           crumbs: [home, [m.label + ' parts', makeUrl(m)], [md.name, modelUrl(m, md)]],
           faq: faqCommon(full),
@@ -232,12 +232,12 @@ ${o.faq.map((f) => `      <details><summary>${esc(f[0])}</summary><p>${esc(f[1])
       rel: 'category/' + c.slug + '.html', priority: '0.7', changefreq: 'weekly',
       html: shell({
         url: catUrl(c),
-        title: clip(`${c.label} in Kuwait | German Expert Auto Spare Parts`, 65),
-        desc: clip(`${c.label} for German and European cars in Kuwait — ${c.blurb}`, 158),
-        keywords: [`${c.label} Kuwait`, `${c.label.toLowerCase()} for German cars Kuwait`, 'European auto parts Kuwait', 'auto spare parts Kuwait', 'Shuwaikh industrial area'].concat(items.slice(0, 6).map((i) => `${i} Kuwait`)).concat([`${c.ar} الكويت`]).join(', '),
-        h1: `${c.label} in Kuwait`,
-        ar: `${c.ar} في الكويت — جيرمان إكسبرت لقطع غيار السيارات`,
-        lead: esc(c.blurb) + ' Available from German Expert Auto Spare Parts Co., Shuwaikh Industrial Area, Kuwait — send us your car and chassis number and we will find the right part.',
+        title: clip(`${c.label} in Sharjah | German Expert Auto Spare Parts`, 65),
+        desc: clip(`${c.label} for German and European cars in Sharjah — ${c.blurb}`, 158),
+        keywords: [`${c.label} Sharjah`, `${c.label.toLowerCase()} for German cars Sharjah`, 'European auto parts Sharjah', 'auto spare parts Sharjah', 'Sharjah industrial area'].concat(items.slice(0, 6).map((i) => `${i} Sharjah`)).concat([`${c.ar} الشارقة`]).join(', '),
+        h1: `${c.label} in Sharjah`,
+        ar: `${c.ar} في الشارقة — جيرمان إكسبرت لقطع غيار السيارات`,
+        lead: esc(c.blurb) + ' Available from German Expert Auto Spare Parts Co., Sharjah — send us your car and chassis number and we will find the right part.',
         waText: `Hi, I need ${c.label.toLowerCase()} for my car`,
         crumbs: [home, [c.label, catUrl(c)]],
         faq: faqCommon('car'),

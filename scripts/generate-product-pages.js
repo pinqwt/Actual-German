@@ -2,7 +2,7 @@
 /*
  * generate-product-pages.js
  * ---------------------------------------------------------------------------
- * Static SEO page generator for German Expert (auto spare parts, Kuwait).
+ * Static SEO page generator for German Expert (auto spare parts, Sharjah).
  *
  * WHY: the storefront (index.html) renders every product client-side from
  * Supabase, so no individual product has a crawlable URL and Google cannot
@@ -234,11 +234,11 @@ function renderPage(p) {
   // Products whose name/brand collapse to an identical title (size/pack variants
   // listed as separate products) get their SKU appended — see markDuplicateTitles().
   const title = p.dupTitle
-    ? clip(titleName, 50) + ' (' + p.sku + ') | German Expert Kuwait'
-    : clip(titleName, 65) + ' | German Expert Kuwait';
+    ? clip(titleName, 50) + ' (' + p.sku + ') | German Expert Sharjah'
+    : clip(titleName, 65) + ' | German Expert Sharjah';
   const descBase = p.desc
     ? p.desc
-    : [brandTxt, p.name, catTxt ? 'in ' + catTxt : '', 'Buy from German Expert Auto Spare Parts Co., Shuwaikh Industrial Area, Kuwait.']
+    : [brandTxt, p.name, catTxt ? 'in ' + catTxt : '', 'Buy from German Expert Auto Spare Parts Co., Sharjah.']
         .filter(Boolean).join(' ');
   const metaDesc = clip(descBase, 155);
   const SHOW_PRICES = false;   // owner 2026-12-02: no prices anywhere, enquire on WhatsApp
@@ -378,7 +378,7 @@ function renderPage(p) {
       </div>
     </div>
     <footer>
-      <strong>German Expert</strong> — authorized auto spare parts distributor, Shuwaikh Industrial Area, Kuwait.
+      <strong>German Expert</strong> — authorized auto spare parts distributor, Sharjah.
       Genuine and OEM-quality parts for Mercedes-Benz, BMW, Audi, Volkswagen, Porsche, Jaguar, Range Rover and Toyota.
       <br />This page is a catalog listing; browse the full store to order.
     </footer>

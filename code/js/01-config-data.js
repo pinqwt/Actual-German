@@ -86,7 +86,7 @@ const WISHLIST_ENABLED = false;
             We are currently performing maintenance.<br>We'll be back shortly. Thank you for your patience.
           </div>
           <div style="font-size:15px;font-weight:800;color:#ef3b42;line-height:1.3;letter-spacing:2px">GERMAN EXPERT</div>
-          <div style="font-size:12px;color:rgba(255,255,255,0.3);margin-top:6px;">Auto Spare Parts — Shuwaikh, Kuwait</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.3);margin-top:6px;">Auto Spare Parts — Sharjah</div>
         </div>`;
       document.body.appendChild(overlay);
       // Prevent scrolling while closed
@@ -508,11 +508,9 @@ async function loadSBData() {
 // compression: the product_keywords blob, base64 uploaded photos, side
 // banners, review ratings) never compete with the catalog for bandwidth.
 function _loadDeferredStorefrontData() {
-  // Side banners
-  sbFetchAll(SB_URL + '/rest/v1/expert_banners?select=*&order=id.asc', SB_H).then(function(b) {
-    if (Array.isArray(b.data) && b.data.length > 0) _sbBanners = b.data;
-    if (typeof initSideBanners === 'function') initSideBanners();
-  });
+  // Side banners are OFF (2026-12-05, owner): the two sticky panels beside the
+  // catalogue were removed from index.html, so the expert_banners fetch is gone
+  // too. initSideBanners()/_sizeSideBanners() bail out when the rails are missing.
 
   // Search keywords (2.6MB of text) — search just matches name/brand/description
   // until they land; the search vocabulary is rebuilt once they do.
