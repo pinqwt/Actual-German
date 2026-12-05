@@ -92,7 +92,7 @@ module.exports = function buildLandingPages(ctx) {
   <meta name="keywords" content="${esc(o.keywords)}" />
   <link rel="canonical" href="${esc(o.url)}" />
   <meta name="robots" content="index, follow" />
-  <meta name="geo.region" content="KW" />
+  <meta name="geo.region" content="AE-SH" />
   <meta name="geo.placename" content="Sharjah" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="German Expert Auto Spare Parts Co. Sharjah" />
@@ -155,7 +155,10 @@ ${o.faq.map((f) => `      <details><summary>${esc(f[0])}</summary><p>${esc(f[1])
   }
 
   const home = ['Home', SITE_BASE];
-  const catLinks = (rel) => CATEGORIES.map((c) => `<li><a href="${rel}category/${c.slug}.html">${esc(c.label)}</a></li>`).join('');
+  // Only categories that actually hold products get a page or a link: the empty
+  // ones (accessories, exhaust...) used to rank in Google ahead of the homepage.
+  const liveCats = CATEGORIES.filter((c) => products.some((p) => p.category === c.slug));
+  const catLinks = (rel) => liveCats.map((c) => `<li><a href="${rel}category/${c.slug}.html">${esc(c.label)}</a></li>`).join('');
   const faqCommon = (what) => [
     ['How do I make sure I get the right part for my ' + what + '?',
       'Send us your chassis (VIN) number or a photo of the old part on WhatsApp at +971 52 536 4791 and we will match the exact part number for your ' + what + ' before you buy.'],
@@ -225,7 +228,7 @@ ${o.faq.map((f) => `      <details><summary>${esc(f[0])}</summary><p>${esc(f[1])
   }
 
   // ── category pages ────────────────────────────────────────────────────────
-  for (const c of CATEGORIES) {
+  for (const c of liveCats) {
     const items = catItems(c);
     const list = products.filter((p) => p.category === c.slug);
     pages.push({

@@ -227,6 +227,10 @@ async function sbFetchAllWithRetry(baseUrl, headers, retries) {
 // Live data loaded from Supabase (falls back to localStorage if offline)
 let _sbStock    = {};
 let _sbPhotos   = {};
+// The products table also holds leftover hardware-store rows (household water filters,
+// sanitary ware...). Only the car categories are shown; keep in step with CAT_DEFS.
+const _CAR_CAT_SLUGS = ['engine','brakes','suspension','filters','electrical','cooling','oils-fluids','transmission','exhaust','body-lights','accessories'];
+function _isCarPart(r) { return !r.hidden && _CAR_CAT_SLUGS.indexOf(String(r.category || '').toLowerCase().replace(/[\s_]+/g, '-')) !== -1; }
 let _customProds = [];      // admin-added products from jain_products table
 let _hiddenIds   = new Set(); // base product IDs hidden by admin
 // Category slugs where the admin chose "also hide all its products" (not
@@ -374,7 +378,7 @@ async function loadSBData() {
     var ids = window._sbFeaturedOffers.map(function(o) { return o.id; });
     var tp = await sbFetch(SB_URL + '/rest/v1/expert_products?select=*&id=in.(' + ids.join(',') + ')', { headers: SB_H });
     if (!tp.error && Array.isArray(tp.data) && tp.data.length && !_customProds.length) {
-      _customProds = tp.data.filter(function(r) { return !r.hidden; });
+      _customProds = tp.data.filter(_isCarPart);
       _invalidateAllProductsCache();
       if (typeof initOffersTicker === 'function') initOffersTicker();
     }
@@ -395,7 +399,7 @@ async function loadSBData() {
     });
   }
 
-  if (Array.isArray(c.data) && c.data.length > 0) _customProds = c.data.filter(r => !r.hidden);
+  if (Array.isArray(c.data) && c.data.length > 0) _customProds = c.data.filter(_isCarPart);
   // Still empty after sbFetchAllWithRetry's retries — a real, distinct state
   // from "still loading" or "no matches", checked in renderProducts()'s
   // empty-state branch (js/02-catalog-render.js) so a visitor sees "try

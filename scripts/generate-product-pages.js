@@ -30,6 +30,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const buildLandingPages = require('./landing-pages');
+const CAR_CATS = buildLandingPages.CATEGORIES.map((c) => c.slug);
 
 const ROOT = path.resolve(__dirname, '..');
 // SEO_OUT redirects output to a scratch dir for local testing; unset in
@@ -463,6 +464,9 @@ async function main() {
     if (!name) { skipped++; continue; }
     if (row.hidden === true) { skipped++; continue; }
     if (hiddenSet.has(id)) { skipped++; continue; }
+    // The products table also holds ~1,600 leftover hardware-store rows (household water
+    // filters, sanitary ware...). This is a car-parts shop, so only the car categories get pages.
+    if (CAR_CATS.indexOf((row.category || '').toLowerCase().replace(/[\s_]+/g, '-')) === -1) { skipped++; continue; }
 
     const rawImg = photoMap[id] || row.img_url || row.image || row.img || '';
     const qty = (stockMap[id] !== undefined) ? stockMap[id] : null;
