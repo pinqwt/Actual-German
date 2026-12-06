@@ -70,8 +70,17 @@ module.exports = function buildLandingPages(ctx) {
   const catUrl = (c) => SITE_BASE + 'category/' + c.slug + '.html';
 
   const fitsMake = (p, m) => (p.makes || []).indexOf(m.fitSlug || m.slug) !== -1;
+  // iTrust first, then Febi, then the rest (owner 2026-12-06); the storefront
+  // grid in code/js/02-catalog-render.js uses the same order.
+  const brandRank = (p) => {
+    const b = String(p.brand || '').toLowerCase().replace(/[^a-z]/g, '');
+    if (b === 'itrust' || b === 'trust') return 0;
+    if (b.indexOf('febi') === 0) return 1;
+    return 2;
+  };
   const productList = (list, heading) => {
     if (!list.length) return '';
+    list = list.slice().sort((a, b) => brandRank(a) - brandRank(b));
     return `<section class="blk"><h2>${esc(heading)}</h2><ul class="plist">${list.slice(0, 24).map((p) =>
       `<li><a href="../product/${esc(p.slug)}.html">${esc(p.name)}</a><span>${esc(p.sku)}</span></li>`).join('')}</ul></section>`;
   };

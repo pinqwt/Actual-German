@@ -1162,9 +1162,21 @@ function renderProducts(preserveShown) {
   }
   empty.style.display = 'none';
   if (currentSort === 'recommended') {
+    // Owner (2026-12-06): in every category / make / search the iTrust parts
+    // come first, then Febi, then everything else. Brand is the primary key;
+    // the badge order below only orders products WITHIN a brand tier (Array
+    // sort is stable, so the catalogue's own order is kept otherwise).
+    const brandRank = p => {
+      const b = String(p.brand || '').toLowerCase().replace(/[^a-z]/g, '');
+      if (b === 'itrust' || b === 'trust') return 0;
+      if (b.indexOf('febi') === 0) return 1;
+      return 2;
+    };
     // Best Sellers always first, then other badged items, then the rest
     const badgeOrder = { 'Best Seller': 0, 'Popular': 1, 'Pro': 2, 'New': 3, 'Sale': 4 };
     filtered.sort((a, b) => {
+      const br = brandRank(a) - brandRank(b);
+      if (br) return br;
       const aRank = a.badge !== null && a.badge !== undefined ? (badgeOrder[a.badge] !== undefined ? badgeOrder[a.badge] : 5) : 99;
       const bRank = b.badge !== null && b.badge !== undefined ? (badgeOrder[b.badge] !== undefined ? badgeOrder[b.badge] : 5) : 99;
       return aRank - bRank;
