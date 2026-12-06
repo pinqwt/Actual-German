@@ -413,7 +413,9 @@ function renderPage(p) {
 // canonical and neither is noindex), and a terms page is a trust signal for
 // a shop. No lastmod: there's no honest change date for them, and Google
 // ignores a lastmod it can't trust — better omitted than invented.
-const STATIC_PAGES = ['terms.html', 'accessibility.html'];
+// 2026-12-06: both pages are noindex now (they were outranking the homepage
+// for the brand search), so they stay out of the sitemap.
+const STATIC_PAGES = [];
 
 function renderSitemap(products, landing) {
   const urls = [
