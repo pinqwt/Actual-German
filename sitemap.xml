@@ -7,16 +7,6 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://germanxpert.com/terms.html</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-  </url>
-  <url>
-    <loc>https://germanxpert.com/accessibility.html</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-  </url>
-  <url>
     <loc>https://germanxpert.com/make/mercedes.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
