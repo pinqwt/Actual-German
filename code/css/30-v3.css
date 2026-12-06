@@ -527,3 +527,62 @@ body.v3 {
 
 /* Model label removed (2026-11-24): lift the make name back to where it sat above the label so long names clear the car. */
 .v3 .v3-car .v3-car-name { margin-bottom: 26px; }
+
+/* ═══ Cars row on phones/tablets (owner 2026-12-06: "more mobile friendly") ═══════
+   <= 900px the row is a real scroller (class v3-swipe, set by 30-v3.js): swipe it,
+   it drifts by itself and pauses while a finger is on it. Smaller cards so the next
+   one peeks in and the name never crowds the logo or the car. */
+@media (max-width: 900px) {
+  .v3 .v3-cars { padding-top: 34px; }
+  .v3 .v3-cars .v3-cars-head { margin-bottom: 16px; }
+  .v3 .v3-cars .v3-car-row.v3-swipe {
+    animation: none; width: auto; overflow-x: auto; overflow-y: hidden; scroll-snap-type: none;
+    padding: 4px 0 16px; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+  }
+  .v3 .v3-cars .v3-car-row.v3-swipe::-webkit-scrollbar { display: none; }
+  .v3 .v3-cars .v3-car-li { flex: 0 0 min(66vw, 270px); margin-right: 10px; }
+  .v3 .v3-car { height: 236px; padding: 12px 12px 12px 16px; }
+  .v3 .v3-car .v3-car-logo { width: 92px; height: 44px; top: 10px; }
+  .v3 .v3-car-name { margin-top: 58px; margin-bottom: 0; font-size: 26px; }
+  .v3 .v3-car::after { top: 14px; right: 10px; font-size: 10px; }
+  .v3 .v3-car .v3-car-img { bottom: 8px; max-height: 44%; }
+  /* the hover lift is a tap-and-stick on touch screens: drop it */
+  .v3 .v3-car:hover { transform: none; }
+  .v3 .v3-car:hover .v3-car-img { transform: none; }
+}
+
+/* ═══ Hero side reels (owner 2026-12-06): products drifting up (left) and down (right) ═══
+   Built by v3SideReels() in 30-v3.js from the live catalogue. Only where there is
+   room beside the 1240px board (>= 1200px); the board's side padding grows to make it. */
+.v3 .v3-sr { display: none; }
+@media (min-width: 1200px) and (prefers-reduced-motion: no-preference) {
+  .v3 .v3-stick {
+    --sr-w: clamp(104px, 9vw, 150px);
+    --sr-pad: max(var(--rd-gutter), calc((100% - 1240px) / 2), calc(var(--sr-w) + 44px));
+    padding-left: var(--sr-pad); padding-right: var(--sr-pad);
+  }
+  .v3 .fx3d { right: calc(var(--sr-pad) - 20px); }
+  .v3 .v3-sr {
+    display: block; position: absolute; z-index: 1; top: calc(var(--rd-header-h) + 8px); bottom: 34px; width: var(--sr-w);
+    overflow: hidden; opacity: 0; transition: opacity .8s ease;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+            mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+  }
+  .v3 .v3-sr.is-on { opacity: 1; }
+  .v3 .v3-sr-l { left: calc((var(--sr-pad) - var(--sr-w)) / 2); }
+  .v3 .v3-sr-r { right: calc((var(--sr-pad) - var(--sr-w)) / 2); }
+  .v3 .v3-sr-track { list-style: none; margin: 0; padding: 0; animation: v3SrUp 70s linear infinite; will-change: transform; }
+  .v3 .v3-sr-r .v3-sr-track { animation-direction: reverse; }
+  .v3 .v3-sr:hover .v3-sr-track, .v3 .v3-sr:focus-within .v3-sr-track { animation-play-state: paused; }
+  .v3 .v3-sr-li { margin: 0 0 14px; }
+  .v3 .v3-sr-item {
+    display: block; width: 100%; padding: 10px 8px 9px; text-align: center; cursor: pointer;
+    background: var(--rd-card); border: 1px solid var(--rd-line); border-left: 4px solid var(--rd-red); border-radius: var(--rd-r);
+    color: var(--rd-text); transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .v3 .v3-sr-item:hover { transform: translateY(-3px); box-shadow: 0 16px 24px -18px rgba(20, 23, 26, .6); }
+  .v3 .v3-sr-item img { display: block; width: 100%; aspect-ratio: 1; height: auto; object-fit: contain; margin: 0 0 6px; }
+  .v3 .v3-sr-item em { display: block; font: 600 10px var(--rd-mono); letter-spacing: .1em; text-transform: uppercase; font-style: normal; color: var(--rd-red-t); margin-bottom: 3px; }
+  .v3 .v3-sr-item span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 600 11px/1.3 var(--rd-mono); }
+}
+@keyframes v3SrUp { from { transform: translateY(0); } to { transform: translateY(-50%); } }

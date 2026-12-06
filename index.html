@@ -311,39 +311,6 @@
     </div>
   </section>
 
-  <!-- 1b. FINDER — pick the car, see its parts. Same ids as before (10-redesign.js). -->
-  <section class="v3-finder-sec" aria-label="Find parts for your car">
-    <div class="container v3-finder-in">
-      <div class="v3-finder-copy"><span class="v3-kicker">Find the right fit</span><h2 class="v3-h2">Tell us your car, we&rsquo;ll show the <em>parts</em></h2></div>
-      <form class="rd-finder" id="rdFinder" onsubmit="rdFinderShow(event)" aria-labelledby="rdFinderTitle">
-          <div class="rd-finder-head"><h3 id="rdFinderTitle">What do you drive?</h3><span class="rd-finder-step">Find your part</span></div>
-          <label class="rd-field"><span>Make</span>
-            <select class="rd-select" id="rdMake">
-              <option value="">Choose make</option>
-              <option value="mercedes">Mercedes-Benz</option><option value="bmw">BMW</option><option value="audi">Audi</option>
-              <option value="volkswagen">Volkswagen</option><option value="porsche">Porsche</option><option value="range-rover">Range Rover</option>
-              <option value="jaguar">Jaguar</option><option value="toyota">Toyota</option>
-            </select>
-          </label>
-          <div class="rd-finder-row">
-            <label class="rd-field"><span>Model</span><select class="rd-select" id="rdModel" disabled><option value="">—</option></select></label>
-            <label class="rd-field"><span>Year</span><select class="rd-select" id="rdGen" disabled><option value="">—</option></select></label>
-          </div>
-          <div class="rd-finder-btns">
-            <button type="submit" class="rd-btn rd-btn-red">Show parts for my car <i class="fa fa-arrow-right" aria-hidden="true"></i></button>
-            <button type="button" class="rd-btn rd-btn-line" onclick="rdFinderAsk()"><i class="fab fa-whatsapp" aria-hidden="true"></i> Ask us about my car</button>
-          </div>
-          <p class="rd-finder-note">Not sure which part? Send your VIN on WhatsApp and we'll confirm it before you pay.</p>
-        </form>
-    </div>
-  </section>
-
-  <!-- 2. WORKSHOP COLLAGE — stays directly under the hero (owner, 2026-11-15).
-       Filled by renderServiceCollage() in code/js/09-services.js. -->
-  <section id="workshopBand" class="svc-band" aria-label="Our workshop">
-    <div id="servicesBands"></div>
-  </section>
-
   <!-- 3. CARS WE FIT — swipe row of car cards (img/hero/<car>-sm.webp cut-outs). Each
        card calls rdPickMake() (10-redesign.js). To change a car's photo, replace the file
        or change its src below. Static: nothing moves. -->
@@ -365,6 +332,12 @@
         <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="skoda" aria-pressed="false" onclick="openCarView(this,'skoda')"><img class="v3-car-logo" src="img/brands/car-skoda.png" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Škoda</span><img class="v3-car-img" src="img/hero/skoda-card.webp" alt="" width="760" height="323" loading="lazy"></button></li>
         <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="mini" aria-pressed="false" onclick="openCarView(this,'mini')"><img class="v3-car-logo" src="img/brands/car-mini.png" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">MINI</span><img class="v3-car-img" src="img/hero/mini-card.webp" alt="" width="760" height="359" loading="lazy"></button></li>
     </ul>
+  </section>
+
+  <!-- 2. WORKSHOP COLLAGE — stays directly under the hero (owner, 2026-11-15).
+       Filled by renderServiceCollage() in code/js/09-services.js. -->
+  <section id="workshopBand" class="svc-band" aria-label="Our workshop">
+    <div id="servicesBands"></div>
   </section>
 
   <!-- 4. CATEGORIES — same tiles/data-cat/onclick as before (JS reorders and
@@ -570,7 +543,7 @@
         <h3>Questions we get every day</h3>
         <details>
           <summary>How do I make sure a part fits my car?</summary>
-          <p>Pick your car in the finder at the top, search by part number, or send us your VIN (chassis number) on WhatsApp. We confirm the exact part before you pay.</p>
+          <p>Tap your car in the Cars we fit row near the top, search by part number, or send us your VIN (chassis number) on WhatsApp. We confirm the exact part before you pay.</p>
         </details>
         <details>
           <summary>How do I order?</summary>
