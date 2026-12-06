@@ -249,8 +249,8 @@ function renderPage(p) {
   // Products whose name/brand collapse to an identical title (size/pack variants
   // listed as separate products) get their SKU appended — see markDuplicateTitles().
   const title = p.dupTitle
-    ? clip(titleName, 50) + ' (' + p.sku + ') | German Expert Sharjah'
-    : clip(titleName, 65) + ' | German Expert Sharjah';
+    ? clip(titleName, 50) + ' (' + p.sku + ') | German Expert'
+    : clip(titleName, 65) + ' | German Expert';
   const descBase = p.desc
     ? p.desc
     : [brandTxt, p.name, catTxt ? 'in ' + catTxt : '', 'Buy from German Expert Auto Spare Parts Co., Sharjah.']
@@ -429,6 +429,7 @@ function renderSitemap(products, landing) {
   // make / model / category landing pages (scripts/landing-pages.js). No
   // lastmod: they only change when the vehicle tree or catalog does.
   for (const pg of (landing || [])) {
+    if (pg.noindex) continue;   // noindex pages stay out of the sitemap
     urls.push(
       `  <url>\n    <loc>${SITE_BASE}${pg.rel}</loc>\n    <changefreq>${pg.changefreq}</changefreq>\n    <priority>${pg.priority}</priority>\n  </url>`
     );

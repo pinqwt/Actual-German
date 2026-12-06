@@ -55,6 +55,12 @@ const catItems = (c) => c.items.concat(...c.groups.map((n) => (GROUP(n) || { ite
 module.exports = function buildLandingPages(ctx) {
   const { SITE_BASE, products, wa, esc, clip, slugify } = ctx;
   const pages = [];
+  // Model pages (/make/<make>-<model>.html) list the SAME products as their make
+  // page (fitment is make-level only), so 66 of them differ by one word: thin,
+  // near-duplicate "doorway" pages that dilute the site and compete with the
+  // homepage for brand searches. They stay reachable but are noindex and out of
+  // the sitemap. Set true only once models have their own fitment data.
+  const INDEX_MODEL_PAGES = false;
   const waLink = (text) => 'https://wa.me/' + wa + '?text=' + encodeURIComponent(text);
   const jsonld = (o) => JSON.stringify(o);
   const makes = TREE.makes;
@@ -77,8 +83,8 @@ module.exports = function buildLandingPages(ctx) {
       mainEntity: o.faq.map((f) => ({ '@type': 'Question', name: f[0], acceptedAnswer: { '@type': 'Answer', text: f[1] } }))
     };
     const coll = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: o.h1, description: o.desc, url: o.url, inLanguage: 'en',
-      isPartOf: { '@type': 'WebSite', name: 'German Expert Auto Spare Parts Co. Sharjah', url: SITE_BASE },
-      about: { '@type': 'AutoPartsStore', name: 'German Expert Auto Spare Parts Co. Sharjah', telephone: '+971 52 536 4791',
+      isPartOf: { '@type': 'WebSite', name: 'German Expert', alternateName: ['German Xpert', 'GermanXpert'], url: SITE_BASE },
+      about: { '@type': 'AutoPartsStore', '@id': SITE_BASE + '#business', name: 'German Expert Auto Spare Parts Co. Sharjah', url: SITE_BASE, telephone: '+971 52 536 4791',
         address: { '@type': 'PostalAddress', addressLocality: 'Sharjah', addressRegion: 'Sharjah', addressCountry: 'AE' } } };
     const bc = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs };
     return `<!DOCTYPE html>
@@ -91,11 +97,11 @@ module.exports = function buildLandingPages(ctx) {
   <meta name="description" content="${esc(o.desc)}" />
   <meta name="keywords" content="${esc(o.keywords)}" />
   <link rel="canonical" href="${esc(o.url)}" />
-  <meta name="robots" content="index, follow" />
+  <meta name="robots" content="${o.noindex ? 'noindex, follow' : 'index, follow'}" />
   <meta name="geo.region" content="AE-SH" />
   <meta name="geo.placename" content="Sharjah" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="German Expert Auto Spare Parts Co. Sharjah" />
+  <meta property="og:site_name" content="German Expert" />
   <meta property="og:title" content="${esc(o.title)}" />
   <meta property="og:description" content="${esc(o.desc)}" />
   <meta property="og:url" content="${esc(o.url)}" />
@@ -147,14 +153,16 @@ ${o.body}
 ${o.faq.map((f) => `      <details><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join('\n')}
     </section>
   </main>
-  <footer><strong>German Expert Auto Spare Parts Co. Sharjah</strong> — authorized auto spare parts distributor, Sharjah, United Arab Emirates.
+  <footer><a href="../" style="color:inherit"><strong>German Expert</strong></a> (German Xpert) Auto Spare Parts Co. Sharjah — authorized auto spare parts distributor, Sharjah, United Arab Emirates.
     Tel +971 52 538 7296 · WhatsApp +971 52 536 4791</footer>
 </body>
 </html>
 `;
   }
 
-  const home = ['Home', SITE_BASE];
+  // Brand name as the anchor text of the breadcrumb link to the homepage: it tells
+  // Google which page is "German Expert", so the homepage wins that search.
+  const home = ['German Expert', SITE_BASE];
   // Only categories that actually hold products get a page or a link: the empty
   // ones (accessories, exhaust...) used to rank in Google ahead of the homepage.
   const liveCats = CATEGORIES.filter((c) => products.some((p) => p.category === c.slug));
@@ -182,7 +190,7 @@ ${o.faq.map((f) => `      <details><summary>${esc(f[0])}</summary><p>${esc(f[1])
       rel: 'make/' + m.slug + '.html', priority: '0.8', changefreq: 'weekly',
       html: shell({
         url: makeUrl(m),
-        title: clip(`${m.label} Spare Parts in Sharjah | German Expert Sharjah`, 65),
+        title: clip(`${m.label} Spare Parts Sharjah | German Expert`, 65),
         desc: clip(`Genuine ${m.label} spare parts in Sharjah from German Expert Auto Spare Parts Co., Sharjah — brakes, engine, suspension, cooling, electrical and more.`, 158),
         keywords: kwEn.concat([`قطع غيار ${m.ar} الشارقة`, `${m.ar} قطع غيار السيارات الشارقة`, 'جيرمان إكسبرت قطع غيار السيارات الشارقة']).join(', '),
         h1: `${m.label} Spare Parts in Sharjah`,
@@ -208,9 +216,11 @@ ${o.faq.map((f) => `      <details><summary>${esc(f[0])}</summary><p>${esc(f[1])
         : '';
       pages.push({
         rel: 'make/' + modelSlug(m, md) + '.html', priority: '0.7', changefreq: 'weekly',
+        noindex: !INDEX_MODEL_PAGES,
         html: shell({
+          noindex: !INDEX_MODEL_PAGES,
           url: modelUrl(m, md),
-          title: clip(`${full} Spare Parts in Sharjah | German Expert`, 65),
+          title: clip(`${full} Spare Parts Sharjah | German Expert`, 65),
           desc: clip(`${full} spare parts in Sharjah${md.gens.length ? ' (' + md.gens.slice(0, 3).join(', ') + (md.gens.length > 3 ? ' and more' : '') + ')' : ''} — German Expert Auto Spare Parts Co., Sharjah.`, 158),
           keywords: [`${full} parts Sharjah`, `${full} spare parts Sharjah`, `${m.short} ${md.name} auto parts Sharjah`, `${m.label} parts Sharjah`, 'auto spare parts Sharjah']
             .concat(md.gens.slice(0, 4).map((g) => `${full} ${g.replace(/\s*\(.*$/, '')} parts Sharjah`)).concat([`قطع غيار ${m.ar} الشارقة`]).join(', '),
@@ -235,7 +245,7 @@ ${o.faq.map((f) => `      <details><summary>${esc(f[0])}</summary><p>${esc(f[1])
       rel: 'category/' + c.slug + '.html', priority: '0.7', changefreq: 'weekly',
       html: shell({
         url: catUrl(c),
-        title: clip(`${c.label} in Sharjah | German Expert Auto Spare Parts`, 65),
+        title: clip(`${c.label} Sharjah | German Expert`, 65),
         desc: clip(`${c.label} for German and European cars in Sharjah — ${c.blurb}`, 158),
         keywords: [`${c.label} Sharjah`, `${c.label.toLowerCase()} for German cars Sharjah`, 'European auto parts Sharjah', 'auto spare parts Sharjah', 'Sharjah industrial area'].concat(items.slice(0, 6).map((i) => `${i} Sharjah`)).concat([`${c.ar} الشارقة`]).join(', '),
         h1: `${c.label} in Sharjah`,
