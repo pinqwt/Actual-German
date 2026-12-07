@@ -232,6 +232,14 @@ let _sbPhotos   = {};
 // here by category. Same list in admin/js/01-core-data.js and scripts/generate-product-pages.js.
 const _HARDWARE_CATS = ['cant-find-new','cant-find-products','hand-tools','tools','construction','safety','tape','fastener','filter','door-handle','household','plumbing-fitting','hardware','spray-adhesive','paint-tool','gardening','trolley-caster','sanitary','disc','marhaba','big-red'];
 function _isCarPart(r) { return !r.hidden && _HARDWARE_CATS.indexOf(String(r.category || '').toLowerCase().trim()) === -1; }
+// SPEED (2026-12-07): the leftover hardware rows occupy ids 100000-101630 (checked: every row in that
+// range is hardware, none is a car part). The page used to download all of them — 1,626 products,
+// their stock, 350 photo rows (50 of them 2.5MB of base64) and a 2.5MB keyword blob — only to hide
+// them again. Asking the server to leave that id range out cuts ~6.8MB of the ~9.7MB first load.
+// Admin-added products get max(id)+1, i.e. ABOVE 101630, so new car parts still load. The rows are
+// only skipped in this read, never changed or deleted.
+function _notHwIds(col) { return 'or=(' + col + '.lt.100000,' + col + '.gt.101630)'; }
+function _isHwId(id) { id = Number(id); return id >= 100000 && id <= 101630; }
 let _customProds = [];      // admin-added products from jain_products table
 let _hiddenIds   = new Set(); // base product IDs hidden by admin
 // Category slugs where the admin chose "also hide all its products" (not
@@ -330,18 +338,18 @@ async function loadSBData() {
   // (2.6MB — the plain-URL photos are only ~3KB), and the side banners. Those
   // are now fetched AFTER the grid has rendered (see the end of this function);
   // returning visitors already have the photos from localStorage.
-  const productsP = sbFetchAllWithRetry(SB_URL + '/rest/v1/expert_products?select=*', SB_H);
-  const photosP   = sbFetchAll(SB_URL + '/rest/v1/expert_photos?select=product_id,img_url&img_url=not.like.data:*', SB_H);
+  const productsP = sbFetchAllWithRetry(SB_URL + '/rest/v1/expert_products?select=*&' + _notHwIds('id'), SB_H);
+  const photosP   = sbFetchAll(SB_URL + '/rest/v1/expert_photos?select=product_id,img_url&img_url=not.like.data:*&' + _notHwIds('product_id'), SB_H);
   // Just the IDs of products whose photo is a base64 upload — ~50 integers,
   // well under a kilobyte, so it rides along in the critical batch while the
   // uploads themselves (~2.6MB) stay deferred. Without this the first render
   // has no way to know an upload is coming and paints the product's OTHER
   // image, which a throttled-4G measurement put 44s ahead of the real one.
   // See uploadPending()/productPhoto() in js/02-catalog-render.js.
-  const pendingP  = sbFetchAll(SB_URL + '/rest/v1/expert_photos?select=product_id&img_url=like.data:*', SB_H);
+  const pendingP  = sbFetchAll(SB_URL + '/rest/v1/expert_photos?select=product_id&img_url=like.data:*&' + _notHwIds('product_id'), SB_H);
   const settingsP = sbFetch(SB_URL + '/rest/v1/expert_settings?key=in.(hidden_prices,featured_offers,sku_map,brand_map,fitment_map,multi_cats,qty_limits,product_variants,cat_labels,cat_hidden,cat_order,banner_sides,custom_visible_cats,services)&select=key,value', { headers: SB_H });
 
-  const stockP   = sbFetchAll(SB_URL + '/rest/v1/expert_stock?select=*',           SB_H, true);
+  const stockP   = sbFetchAll(SB_URL + '/rest/v1/expert_stock?select=*&' + _notHwIds('product_id'), SB_H);
   const hiddenP  = sbFetchAll(SB_URL + '/rest/v1/expert_hidden?select=product_id', SB_H);
 
   // The offers ticker used to wait on the SAME Promise.all as the full
@@ -376,7 +384,8 @@ async function loadSBData() {
     });
     window._sbPriceHidden = early('hidden_prices', {});
     if (_customProds.length || !window._sbFeaturedOffers.length) return; // full catalog already won the race, or nothing to show
-    var ids = window._sbFeaturedOffers.map(function(o) { return o.id; });
+    var ids = window._sbFeaturedOffers.map(function(o) { return o.id; }).filter(function(id) { return !_isHwId(id); });
+    if (!ids.length) return;   // the featured list only held hardware ids (they were being fetched, then dropped)
     var tp = await sbFetch(SB_URL + '/rest/v1/expert_products?select=*&id=in.(' + ids.join(',') + ')', { headers: SB_H });
     if (!tp.error && Array.isArray(tp.data) && tp.data.length && !_customProds.length) {
       _customProds = tp.data.filter(_isCarPart);
@@ -519,11 +528,10 @@ function _loadDeferredStorefrontData() {
 
   // Search keywords (2.6MB of text) — search just matches name/brand/description
   // until they land; the search vocabulary is rebuilt once they do.
-  const kwP = sbFetch(SB_URL + '/rest/v1/expert_settings?key=eq.product_keywords&select=value', { headers: SB_H }).then(function(r) {
-    if (r.error || !Array.isArray(r.data) || !r.data[0]) return;
-    try { _sbProductKeywords = JSON.parse(r.data[0].value) || {}; } catch(e) {}
-    if (typeof _vocabCache !== 'undefined') _vocabCache = null;
-  });
+  // 2026-12-07: NOT fetched any more. The blob in the new database holds 1,582 entries and every
+  // one is a hardware product id (none for a car part), so the storefront was downloading 2.5MB
+  // it could never use. If car-part keywords are ever added, bring this request back.
+  const kwP = Promise.resolve();
 
   // Bulk review stats (avg + count per product) for the Product schema's
   // aggregateRating — fetched once here instead of per-product like

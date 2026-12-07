@@ -115,6 +115,17 @@
       l.href = 'code/css/' + f + '.css?v=' + v;
       document.head.appendChild(l);
     });
+    // SPEED 2026-12-07: the 11 scripts are injected at the very end of <body> (after ~1000 lines of
+    // HTML), so they only started downloading once the parser got there. Preload them from here so
+    // the downloads run in parallel with the HTML/CSS; they still EXECUTE in order from the body
+    // loader, so nothing runs before the DOM exists. Keep this list and the one at the end of
+    // <body> identical (same file names, same ?v=), or the preload is wasted.
+    ['01-config-data','02-catalog-render','03-product-cart-checkout','04-i18n-order','05-accounts','06-features','09-services','10-redesign','30-v3','40-special','50-carview'].forEach(function(f) {
+      var p = document.createElement('link');
+      p.rel = 'preload'; p.as = 'script';
+      p.href = 'code/js/' + f + '.js?v=' + v;
+      document.head.appendChild(p);
+    });
   })();
   </script>
   <noscript>
@@ -163,9 +174,17 @@
         integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous"
         media="print" onload="this.media='all';this.onload=null" />
   <!-- New type (2026-11-30): Clash Display + Satoshi from Fontshare (free for commercial use), see code/css/40-special.css. Barlow/Inter stay as the fallback stack. -->
-  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet" />
-  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- SPEED 2026-12-07: all three font stylesheets were plain render-blocking <link>s to two other
+       hosts (Lighthouse: ~1.2s of blocked first paint on a phone). They are display=swap fonts, so
+       the page now paints at once in the fallback face and swaps when each family lands. -->
+  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet" media="print" onload="this.media='all';this.onload=null" />
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet" media="print" onload="this.media='all';this.onload=null" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all';this.onload=null" />
+  <noscript>
+    <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet" />
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  </noscript>
   <!-- Cairo is the Arabic face, and the Arabic toggle is currently disabled on
        purpose (see CLAUDE.md — ARABIC_ENABLED in js/04-i18n-order.js and the
        .lang-btn rule in css/06-lang-rtl.css), so nothing on the page can
@@ -249,7 +268,7 @@
     <header id="header">
     <div class="container header-inner">
       <a href="#header" class="logo-wrap" onclick="goHome(event)">
-        <img src="logo.jpg" width="234" height="234" alt="" class="logo-img" onerror="this.style.display='none'" />
+        <img src="logo-256.webp" width="234" height="234" alt="" class="logo-img" onerror="this.style.display='none'" />
         <span class="rd-wordmark"><b>German Expert</b><small>Auto Spare Parts · Sharjah</small></span>
       </a>
       <nav id="nav">
@@ -456,7 +475,7 @@
     <div class="modal">
       <div class="modal-header">
         <h3>
-          <img src="logo.jpg" width="234" height="234" alt="German Expert" class="modal-logo" onerror="this.style.display='none'" />
+          <img src="logo-256.webp" width="234" height="234" alt="German Expert" class="modal-logo" onerror="this.style.display='none'" />
           <i class="fa fa-shopping-cart"></i> <span data-i18n="cart_title">Your Cart</span>
         </h3>
         <button id="closeCart" aria-label="Close cart"><i class="fa fa-times"></i></button>
@@ -585,7 +604,7 @@
     <div class="container rd-foot-top">
       <div>
         <div class="rd-foot-brand">
-          <img src="logo.jpg" width="234" height="234" alt="" loading="lazy" onerror="this.style.display='none'" />
+          <img src="logo-256.webp" width="234" height="234" alt="" loading="lazy" onerror="this.style.display='none'" />
           <span class="rd-wordmark"><b>German Expert</b><small>Auto Spare Parts · Sharjah</small></span>
         </div>
         <p class="rd-foot-about">Authorized distributor of genuine auto spare parts in Sharjah, for German and European cars plus Toyota. Sharjah.</p>
@@ -650,7 +669,7 @@
     <div class="checkout-box">
       <div class="co-header">
         <h3>
-          <img src="logo.jpg" width="234" height="234" alt="German Expert" class="modal-logo" onerror="this.style.display='none'" />
+          <img src="logo-256.webp" width="234" height="234" alt="German Expert" class="modal-logo" onerror="this.style.display='none'" />
           <i class="fab fa-whatsapp"></i> <span data-i18n="co_title">Complete Your Order</span>
         </h3>
         <button class="co-close" id="closeCheckout" aria-label="Close checkout"><i class="fa fa-times"></i></button>
@@ -747,7 +766,7 @@
       <div class="prod-modal-topbar">
         <div class="prod-modal-topbar-inner">
           <button class="pm-home-btn" onclick="closeProduct()" title="German Expert home" aria-label="German Expert home">
-            <img src="logo.jpg" width="234" height="234" alt="German Expert" onerror="this.style.display='none'" />
+            <img src="logo-256.webp" width="234" height="234" alt="German Expert" onerror="this.style.display='none'" />
           </button>
           <button class="prod-back-btn" onclick="closeProduct()">
             <i class="fa fa-arrow-left"></i> <span data-i18n="back_btn">Back to Parts</span>
@@ -770,7 +789,7 @@
       <div class="auth-head">
         <button class="auth-close-x" onclick="closeAuthModal()" aria-label="Close sign in"><i class="fa fa-times"></i></button>
         <div class="auth-logo-row">
-          <img src="logo.jpg" width="234" height="234" alt="German Expert" onerror="this.style.display='none'" />
+          <img src="logo-256.webp" width="234" height="234" alt="German Expert" onerror="this.style.display='none'" />
           <span style="font-size:0.85em">AUTO SPARE PARTS<br>SHARJAH</span>
         </div>
         <div class="auth-tabs">
