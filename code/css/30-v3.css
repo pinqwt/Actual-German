@@ -571,7 +571,7 @@ body.v3 {
   .v3 .v3-sr.is-on { opacity: 1; }
   .v3 .v3-sr-l { left: calc((var(--sr-pad) - var(--sr-w)) / 2); }
   .v3 .v3-sr-r { right: calc((var(--sr-pad) - var(--sr-w)) / 2); }
-  .v3 .v3-sr-track { list-style: none; margin: 0; padding: 0; animation: v3SrUp 70s linear infinite; will-change: transform; }
+  .v3 .v3-sr-track { list-style: none; margin: 0; padding: 0; animation: v3SrUp 42s linear infinite; will-change: transform; }
   .v3 .v3-sr-r .v3-sr-track { animation-direction: reverse; }
   .v3 .v3-sr:hover .v3-sr-track, .v3 .v3-sr:focus-within .v3-sr-track { animation-play-state: paused; }
   .v3 .v3-sr-li { margin: 0 0 14px; }
@@ -586,3 +586,37 @@ body.v3 {
   .v3 .v3-sr-item span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 600 11px/1.3 var(--rd-mono); }
 }
 @keyframes v3SrUp { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+
+/* ═══ FIRST SCREEN = cars + parts animation, then categories (owner 2026-12-07) ═══════
+   Order in index.html is now: cars row -> hero (parts fly-in) -> categories -> workshop
+   collage -> catalogue. The cars row sits directly under the fixed header, so it takes
+   over the header offset the hero used to carry, and both are made compact so the row AND
+   the parts board share the first screen. The hero is no longer a full 100svh slab. */
+.v3 .rd-makes.v3-cars { padding-top: calc(var(--rd-header-h) + 16px); padding-bottom: 0; }
+.v3 .v3-cars .v3-cars-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; max-width: none; margin-bottom: 10px; }
+.v3 .v3-cars .v3-cars-head .v3-h2 { margin: 0; font-size: clamp(19px, 2vw, 28px); }
+.v3 .v3-stick { min-height: 0; justify-content: flex-start; padding-top: 22px; }
+.v3 .v3-sr { top: 14px; }
+.v3 .fx3d { top: 10px; width: clamp(180px, 17vw, 250px); }
+/* Compact hero copy (the extra .v3-stick in the selector beats 40-special.css, which loads later). */
+.v3 .v3-stick .v3-title { font-size: clamp(30px, min(4.3vw, 6.6vh), 66px); max-width: 26ch; line-height: .95; }
+.v3 .v3-stick .v3-tag { margin-bottom: 8px; }
+.v3 .v3-stick .v3-cta { margin-top: 14px; }
+.v3 .v3-stick .v3-btn { height: 46px; }
+@media (min-width: 901px) {
+  .v3 .v3-stick .v3-sub { display: none; }
+  .v3 .v3-stick { gap: 18px; }
+}
+@media (max-width: 719px) {
+  .v3 .v3-stick .v3-title { font-size: clamp(30px, 9vw, 44px); }
+}
+@media (min-width: 901px) {
+  .v3 .v3-car { height: clamp(190px, 22vh, 232px); padding: 14px 18px 14px 22px; }
+  .v3 .v3-car .v3-car-logo { width: 104px; height: 50px; top: 10px; left: 22px; }
+  .v3 .v3-car-name { margin-top: 56px; margin-bottom: 0; font-size: 28px; }
+  .v3 .v3-car::after { top: 16px; }
+  .v3 .v3-car .v3-car-img { bottom: 8px; max-height: 42%; }
+}
+@media (max-width: 719px) {
+  .v3 .v3-stick { padding-top: 14px; }
+}

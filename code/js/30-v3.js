@@ -14,7 +14,7 @@
   if (reduce || !window.requestAnimationFrame) { scene.style.setProperty('--p', '1'); return; }
 
   var DURATION = 1300;   // ms for the whole arrival, stagger included
-  var DELAY = 120;       // lets the preloader fade first so the visitor sees it start
+  var DELAY = 30;        // the splash is only a ~100ms grey cover now, so start almost at once
   scene.style.setProperty('--p', '0');
   function run() {
     var t0 = null;
@@ -171,6 +171,6 @@
   (function wait() {
     var list = pick();
     if (list) return build(list);
-    if (++tries < 40) setTimeout(wait, 500);
+    if (++tries < 100) setTimeout(wait, 200);
   })();
 })();
