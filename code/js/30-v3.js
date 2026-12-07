@@ -11,7 +11,9 @@
   var scene = document.getElementById('v3Scene');
   if (!scene) return;
   var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  if (reduce || !window.requestAnimationFrame) { scene.style.setProperty('--p', '1'); return; }
+  // Phones (owner 2026-12-07): no fly-in, the part plates are simply in place.
+  var phone = !!(window.matchMedia && matchMedia('(max-width: 719px)').matches);
+  if (reduce || phone || !window.requestAnimationFrame) { scene.style.setProperty('--p', '1'); return; }
 
   var DURATION = 1300;   // ms for the whole arrival, stagger included
   var DELAY = 30;        // the splash is only a ~100ms grey cover now, so start almost at once
