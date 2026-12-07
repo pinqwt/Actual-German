@@ -756,7 +756,12 @@ let _lastCheckoutOrderId = '';
 
 // Store original checkout body to reset it
 let origCoBody = '';
-window.addEventListener('load', () => { origCoBody = document.getElementById('coBody').innerHTML; });
+// The scripts are injected after the stylesheets land (see the loader at the end of index.html), which
+// can be after window 'load' has already fired, so run now when the page is already complete.
+(function () {
+  const grab = () => { const el = document.getElementById('coBody'); if (el) origCoBody = el.innerHTML; };
+  if (document.readyState === 'complete') grab(); else window.addEventListener('load', grab);
+})();
 
 // ── EVENTS ────────────────────────────────────────────────────────────────
 function $on(id, evt, fn) { var el = document.getElementById(id); if (el) el.addEventListener(evt, fn); }

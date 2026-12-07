@@ -121,17 +121,6 @@
       l.href = 'code/css/' + f + '.css?v=' + v;
       document.head.appendChild(l);
     });
-    // SPEED 2026-12-07: the 11 scripts are injected at the very end of <body> (after ~1000 lines of
-    // HTML), so they only started downloading once the parser got there. Preload them from here so
-    // the downloads run in parallel with the HTML/CSS; they still EXECUTE in order from the body
-    // loader, so nothing runs before the DOM exists. Keep this list and the one at the end of
-    // <body> identical (same file names, same ?v=), or the preload is wasted.
-    ['01-config-data','02-catalog-render','03-product-cart-checkout','04-i18n-order','05-accounts','06-features','09-services','10-redesign','30-v3','40-special','50-carview'].forEach(function(f) {
-      var p = document.createElement('link');
-      p.rel = 'preload'; p.as = 'script'; p.setAttribute('fetchpriority', 'low');
-      p.href = 'code/js/' + f + '.js?v=' + v;
-      document.head.appendChild(p);
-    });
   })();
   </script>
   <noscript>
@@ -1065,12 +1054,29 @@
     var v = '';
     try { v = localStorage.getItem('expert_asset_v') || ''; } catch(e) {}
     v = /^[0-9]+$/.test(v) ? v : '202608170500';
-    ['01-config-data','02-catalog-render','03-product-cart-checkout','04-i18n-order','05-accounts','06-features','09-services','10-redesign','30-v3','40-special','50-carview'].forEach(function(f) {
-      var s = document.createElement('script');
-      s.src = 'code/js/' + f + '.js?v=' + v;
-      s.async = false;
-      document.body.appendChild(s);
-    });
+    var files = ['01-config-data','02-catalog-render','03-product-cart-checkout','04-i18n-order','05-accounts','06-features','09-services','10-redesign','30-v3','40-special','50-carview'];
+    // SPEED 2026-12-07 (owner: the cars must be the first thing to load): the scripts used to start
+    // downloading the moment the HTML ended, in parallel with the render-blocking stylesheets, and
+    // the ~100 requests shared the connection, so first paint (and the car row) waited behind
+    // them. Now they start once every stylesheet is in (the first paint is then imminent), with a
+    // 3s safety net. Same files, same order (async=false), so nothing else changes.
+    var started = false;
+    function start() {
+      if (started) return; started = true;
+      files.forEach(function(f) {
+        var s = document.createElement('script');
+        s.src = 'code/js/' + f + '.js?v=' + v;
+        s.async = false;
+        document.body.appendChild(s);
+      });
+    }
+    var sheets = [].slice.call(document.querySelectorAll('link[href*="code/css/"]')).filter(function(l) { return !l.sheet; });
+    var left = sheets.length;
+    if (!left) { start(); } else {
+      var one = function() { if (--left <= 0) start(); };
+      sheets.forEach(function(l) { l.addEventListener('load', one, { once: true }); l.addEventListener('error', one, { once: true }); });
+      setTimeout(start, 3000);
+    }
   })();
   </script>
 </body>
