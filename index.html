@@ -114,6 +114,10 @@
     ['01-base','02-sections','03-cart-features-contact','04-footer','05-responsive','06-lang-rtl','07-modals','08-account-auth','09-widgets','12-services','11-ui-polish','20-redesign','30-v3','40-special','50-carview'].forEach(function(f) {
       var l = document.createElement('link');
       l.rel = 'stylesheet';
+      // Script-inserted stylesheets are NOT render-blocking by default, so the browser painted the
+      // page UNSTYLED, then reflowed when the CSS landed (Lighthouse layout shift 1.7 on desktop).
+      // blocking="render" holds first paint until they are in, like parser-inserted <link>s.
+      l.setAttribute('blocking', 'render');
       l.href = 'code/css/' + f + '.css?v=' + v;
       document.head.appendChild(l);
     });
