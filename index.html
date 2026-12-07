@@ -149,7 +149,6 @@
        requests below discover them — shaves real time off the
        render-blocking critical path for both. -->
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
-  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- Every product, price, photo and setting on the page comes from this
@@ -177,12 +176,21 @@
   <!-- SPEED 2026-12-07: all three font stylesheets were plain render-blocking <link>s to two other
        hosts (Lighthouse: ~1.2s of blocked first paint on a phone). They are display=swap fonts, so
        the page now paints at once in the fallback face and swaps when each family lands. -->
-  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet" media="print" onload="this.media='all';this.onload=null" />
-  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet" media="print" onload="this.media='all';this.onload=null" />
+  <!-- Clash Display + Satoshi are now SELF-HOSTED (fonts/*.woff2, the same files Fontshare served;
+       their licence allows it). They come from our own origin, so they are preloaded and arrive
+       before first paint: no render-blocking request to another host and no headline reflow. -->
+  <link rel="preload" as="font" type="font/woff2" href="fonts/clash-display-700.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="fonts/satoshi-400.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="fonts/satoshi-700.woff2" crossorigin />
+  <style>
+    @font-face { font-family: 'Clash Display'; src: url('fonts/clash-display-600.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+    @font-face { font-family: 'Clash Display'; src: url('fonts/clash-display-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+    @font-face { font-family: 'Satoshi'; src: url('fonts/satoshi-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+    @font-face { font-family: 'Satoshi'; src: url('fonts/satoshi-500.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+    @font-face { font-family: 'Satoshi'; src: url('fonts/satoshi-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+  </style>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all';this.onload=null" />
   <noscript>
-    <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet" />
-    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   </noscript>
   <!-- Cairo is the Arabic face, and the Arabic toggle is currently disabled on
