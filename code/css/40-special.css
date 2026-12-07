@@ -96,6 +96,30 @@ body.v3 {
 .v3 .pill[data-filter="body-lights"], .v3 .pill[data-filter="accessories"] { display: none !important; }
 /* With 5 tiles gone the last row would end half empty on desktop: let "All parts" fill it. */
 @media (min-width: 900px) { .v3 .cat-card[data-cat="all"] { grid-column: span 3; } }
+/* TRUSTED BRANDS BANNER (2026-12-07, owner: "add this same banner on pc and phone ... on phone swap iTrust and Remsa").
+   Sits directly under the hero. White band, centred heading, logos with no boxes. Desktop = one row in the order
+   Remsa, Febi, iTrust, Lemforder. Phone (<=719px) = 2 columns x 2 rows with iTrust and Remsa swapped:
+   iTrust | Febi  /  Remsa | Lemforder. (Replaces the old "Names we trust" section that was near the bottom.) */
+.v3 .tb-band { background: #fff; border-top: 1px solid var(--rd-line, #c5cad0); border-bottom: 1px solid var(--rd-line, #c5cad0); padding: clamp(26px, 3.6vw, 44px) 0 clamp(26px, 3.6vw, 46px); }
+.v3 .tb-title { margin: 0 0 clamp(14px, 2vw, 26px); text-align: center; font-family: var(--fx-display, 'Clash Display', sans-serif); font-weight: 700; font-size: clamp(14px, 1.5vw, 19px); letter-spacing: .06em; text-transform: uppercase; color: #14171a; }
+.v3 .tb-row { list-style: none; margin: 0 auto; padding: 0; max-width: 1000px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.v3 .tb-row li { display: flex; align-items: center; justify-content: center; flex: 1 1 0; min-width: 0; }
+.v3 .tb-row img { display: block; width: auto; height: auto; max-width: 100%; object-fit: contain; }
+.v3 .tb-remsa img { max-height: 42px; }
+.v3 .tb-febi img { max-height: 58px; }
+.v3 .tb-itrust img { max-height: 104px; }
+.v3 .tb-lemforder img { max-height: 42px; }
+@media (max-width: 719px) {
+  .v3 .tb-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; max-width: 420px; }
+  .v3 .tb-row li { min-height: 92px; }
+  .v3 .tb-itrust { order: 1; }
+  .v3 .tb-febi { order: 2; }
+  .v3 .tb-remsa { order: 3; }
+  .v3 .tb-lemforder { order: 4; }
+  .v3 .tb-remsa img, .v3 .tb-lemforder img { max-height: 36px; max-width: 86%; }
+  .v3 .tb-febi img { max-height: 58px; }
+  .v3 .tb-itrust img { max-height: 88px; max-width: 70%; }
+}
 /* 2026-12-07 (owner: "one category missing"): that rule loses to 20-redesign's All-parts 2x2 block, so the
    desktop grid (4 columns) ended with two empty cells beside Cooling and Oils. They now take two columns each,
    which closes the last row. If more categories get products (un-hide them above) re-check this. */

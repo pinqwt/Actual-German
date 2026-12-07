@@ -366,6 +366,21 @@
 
   
 
+  <!-- TRUSTED BRANDS banner (owner 2026-12-07): directly under the hero, white band, logos with no boxes.
+       Order here is the desktop order (Remsa, Febi, iTrust, Lemf&ouml;rder); on phones the 2x2 grid swaps iTrust
+       and Remsa in CSS (the .tb-* block at the end of 40-special.css). -->
+  <section id="partsBrands" class="tb-band" aria-labelledby="brandsTitle">
+    <div class="container">
+      <h2 class="tb-title" id="brandsTitle">Trusted brands we fit and supply</h2>
+      <ul class="tb-row">
+        <li class="tb-remsa"><img src="img/brands/brand-remsa.png" alt="Remsa" width="407" height="120" loading="lazy" decoding="async"></li>
+        <li class="tb-febi"><img src="img/brands/brand-febi.png" alt="Febi Bilstein" width="123" height="120" loading="lazy" decoding="async"></li>
+        <li class="tb-itrust"><img src="img/brands/brand-itrust.png" alt="iTrust" width="640" height="542" loading="lazy" decoding="async"></li>
+        <li class="tb-lemforder"><img src="img/brands/brand-lemforder.png" alt="Lemf&ouml;rder" width="420" height="99" loading="lazy" decoding="async"></li>
+      </ul>
+    </div>
+  </section>
+
   <!-- 4. CATEGORIES — same tiles/data-cat/onclick as before (JS reorders and
        relabels them); the photo grid layout is in 20-redesign.css. -->
   <section id="categories">
@@ -505,19 +520,6 @@
         <h3 style="font-size:17px;font-weight:800;color:var(--dark)"><i class="fa fa-history" style="color:var(--orange);margin-right:8px"></i>Recently Viewed</h3>
       </div>
       <div class="rv-grid" id="recentlyViewedGrid"></div>
-    </div>
-  </section>
-
-  <!-- 6. PARTS BRANDS — white band, logos with no boxes (owner, 2026-11-16). -->
-  <section id="partsBrands" class="rd-brands" aria-labelledby="brandsTitle">
-    <div class="container rd-brands-inner">
-      <div><span class="rd-eyebrow">Parts brands</span><h2 class="rd-h2" id="brandsTitle">Names we <em>trust</em></h2></div>
-      <ul class="rd-brand-row">
-        <li><img src="img/brands/brand-remsa.png" alt="Remsa" width="407" height="120" loading="lazy"></li>
-        <li class="is-square"><img src="img/brands/brand-febi.png" alt="Febi Bilstein" width="123" height="120" loading="lazy"></li>
-        <li class="is-main"><img src="img/brands/brand-itrust.png" alt="iTrust" width="640" height="542" loading="lazy"></li>
-        <li><img src="img/brands/brand-lemforder.png" alt="Lemf&ouml;rder" width="420" height="99" loading="lazy"></li>
-      </ul>
     </div>
   </section>
 
