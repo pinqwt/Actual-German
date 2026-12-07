@@ -126,6 +126,9 @@
   var scene = document.querySelector('.v3-stick');
   if (!scene) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // SPEED 2026-12-07: the CSS hides the columns below 1200px, but they were still built there
+  // (32 items, 32 image requests). Do not build what cannot be seen.
+  if (window.matchMedia && !matchMedia('(min-width: 1200px)').matches) return;
   function rank(p) {
     var b = String(p.brand || '').toLowerCase().replace(/[^a-z]/g, '');
     return (b === 'itrust' || b === 'trust') ? 0 : (b.indexOf('febi') === 0 ? 1 : 2);
