@@ -48,7 +48,10 @@
   <meta name="twitter:image:alt" content="German Expert Auto Spare Parts Co. Sharjah" />
   <meta name="geo.region" content="AE-SH" />
   <meta name="geo.placename" content="Sharjah" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&display=swap" />
+  <!-- SPEED 2026-12-07: was a render-blocking <link> (Lighthouse: the one thing still holding first
+       paint, ~1.2s on a phone). display=swap, and only used for small part-number labels. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&display=swap" media="print" onload="this.media='all';this.onload=null" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&display=swap" /></noscript>
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
   <link rel="icon" type="image/png" href="/favicon-192.png" sizes="192x192" />
   <link rel="icon" type="image/png" href="/favicon.png" sizes="256x256" />
