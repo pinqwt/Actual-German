@@ -96,3 +96,13 @@ body.v3 {
 .v3 .pill[data-filter="body-lights"], .v3 .pill[data-filter="accessories"] { display: none !important; }
 /* With 5 tiles gone the last row would end half empty on desktop: let "All parts" fill it. */
 @media (min-width: 900px) { .v3 .cat-card[data-cat="all"] { grid-column: span 3; } }
+/* Phones (owner 2026-12-07: "on phone remove the category animation"): the category tiles
+   do not lift, scale or reveal their arrow badge on touch, and the categories heading does
+   not fade in on scroll. Desktop keeps all of it. */
+@media (max-width: 719px) {
+  .v3 .cat-card, .v3 .cat-card::after, .v3 .cat-card .cat-icon { transition: none !important; }
+  .v3 .cat-card:hover, .v3 .cat-card:active { transform: none !important; }
+  .v3 .cat-card:hover .cat-icon { transform: none !important; }
+  .v3 .cat-card::after { display: none !important; }
+  .v3 #categories .fx-rv { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
