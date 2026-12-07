@@ -96,3 +96,10 @@ body.v3 {
 .v3 .pill[data-filter="body-lights"], .v3 .pill[data-filter="accessories"] { display: none !important; }
 /* With 5 tiles gone the last row would end half empty on desktop: let "All parts" fill it. */
 @media (min-width: 900px) { .v3 .cat-card[data-cat="all"] { grid-column: span 3; } }
+/* 2026-12-07 (owner: "one category missing"): that rule loses to 20-redesign's All-parts 2x2 block, so the
+   desktop grid (4 columns) ended with two empty cells beside Cooling and Oils. They now take two columns each,
+   which closes the last row. If more categories get products (un-hide them above) re-check this. */
+@media (min-width: 901px) {
+  .rd .categories-grid > .cat-card[data-cat="cooling"],
+  .rd .categories-grid > .cat-card[data-cat="oils-fluids"] { grid-column: span 2; }
+}
