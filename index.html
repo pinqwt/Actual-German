@@ -80,9 +80,9 @@
     "sameAs": ["https://wa.me/971525364791", "https://www.facebook.com/hussain.gunj/"]
   }
   </script>
-  <!-- Enables a sitelinks search box in Google results. The URL template is
-       genuinely functional — js/06-features.js reads ?q= on load and runs
-       the exact same search a visitor would type into the header box. -->
+  <!-- No SearchAction on purpose (2026-12-07): Google retired the sitelinks
+       search box, and the ?q= URLs it advertised were crawled and reported in
+       Search Console as "Alternate page with proper canonical tag". -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -90,12 +90,7 @@
     "name": "German Expert",
     "alternateName": ["German Xpert", "GermanXpert"],
     "url": "https://germanxpert.com/",
-    "publisher": { "@id": "https://germanxpert.com/#business" },
-    "potentialAction": {
-      "@type": "SearchAction",
-      "target": "https://germanxpert.com/?q={search_term_string}",
-      "query-input": "required name=search_term_string"
-    }
+    "publisher": { "@id": "https://germanxpert.com/#business" }
   }
   </script>
   <script>
@@ -198,9 +193,10 @@
        injected async by the cache-busting loader above, so an external
        stylesheet wouldn't be ready in time and this would flash unstyled. -->
   <style>
-    #pagePreloader { position: fixed; inset: 0; z-index: 99999; background: #d2d5d9; display: flex; align-items: center; justify-content: center; transition: opacity .35s ease, visibility .35s ease; }
+    #pagePreloader { position: fixed; inset: 0; z-index: 99999; background: #d2d5d9; display: flex; align-items: center; justify-content: center; transition: opacity .12s ease, visibility .12s ease; }
     #pagePreloader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
-    #pagePreloader .preloader-gear { width: 72px; height: 72px; border-radius: 50%; border: 6px solid rgba(14,16,19,.12); border-top-color: #d3141f; border-right-color: #0b0c0e; animation: preloader-spin .9s linear infinite; }
+    /* No spinner (owner 2026-12-07: the page should just open): the cover is only the page grey, there to hide the unstyled flash for the few ms before the stylesheets land. */
+    #pagePreloader .preloader-gear { display: none; }
     @keyframes preloader-spin { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { #pagePreloader .preloader-gear { animation: none; } }
     #pagePreloader .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
@@ -219,19 +215,26 @@
     // without scrolling). That made the splash sit on screen for however
     // long those images took instead of just covering the brief moment
     // before the page itself is actually ready.
-    var t0 = Date.now(), MIN_MS = 150, MAX_MS = 2500, done = false;
+    // 2026-12-07 (owner: "the website should directly load"): no minimum wait any
+    // more. The cover goes the moment the main stylesheet (30-v3.css, the look) has
+    // loaded, so the visitor never sees a spinner or the unstyled page; 1.2s is the
+    // cap if that file is slow or blocked.
+    var MAX_MS = 1200, done = false;
     function hide() {
       if (done) return; done = true;
       var el = document.getElementById('pagePreloader');
       if (el) el.classList.add('hide');
     }
-    function reveal() {
-      setTimeout(hide, Math.max(0, MIN_MS - (Date.now() - t0)));
+    function watch() {
+      var l = document.querySelector('link[href*="30-v3.css"]');
+      if (!l || l.sheet) return hide();
+      l.addEventListener('load', hide, { once: true });
+      l.addEventListener('error', hide, { once: true });
     }
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', reveal, { once: true });
+      document.addEventListener('DOMContentLoaded', watch, { once: true });
     } else {
-      reveal();
+      watch();
     }
     setTimeout(hide, MAX_MS);
   })();
@@ -281,7 +284,30 @@
 
   <h1 class="visually-hidden">German Expert (German Xpert) — Genuine European Car Parts, Sharjah</h1>
 
-  <!-- 1. HERO — parts board (code/js/30-v3.js). One screen tall. On load the parts fly
+  <!-- 1. CARS WE FIT — FIRST thing on the page (owner 2026-12-07), directly under the header and above the parts animation. Endless-loop row of car cards (img/hero/<car>-sm.webp cut-outs). Each
+       card calls rdPickMake() (10-redesign.js). To change a car's photo, replace the file
+       or change its src below. Static: nothing moves. -->
+  <section id="brandBanners" class="rd-makes v3-cars" aria-labelledby="makesTitle">
+    <div class="container">
+      <div class="v3-cars-head"><span class="v3-kicker v3-kicker-lt">Cars we fit</span><h2 class="v3-h2 v3-h2-lt" id="makesTitle">Whatever you drive, <em>we have the part</em></h2></div>
+    </div>
+    <ul class="v3-car-row" aria-label="Car makes">
+        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="mercedes" aria-pressed="false" onclick="openCarView(this,'mercedes')"><img class="v3-car-logo" src="img/brands/car-mercedes.webp" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Mercedes-Benz</span><img class="v3-car-img" src="img/hero/mercedes-card.webp" alt="" width="760" height="316" loading="lazy"></button></li>
+        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="bmw" aria-pressed="false" onclick="openCarView(this,'bmw')"><img class="v3-car-logo" src="img/brands/car-bmw.webp" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">BMW</span><img class="v3-car-img" src="img/hero/bmw-card.webp" alt="" width="760" height="353" loading="lazy"></button></li>
+        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="audi" aria-pressed="false" onclick="openCarView(this,'audi')"><img class="v3-car-logo" src="img/brands/car-audi.webp" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Audi</span><img class="v3-car-img" src="img/hero/audi-card.webp" alt="" width="760" height="377" loading="lazy"></button></li>
+        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="volkswagen" aria-pressed="false" onclick="openCarView(this,'volkswagen')"><img class="v3-car-logo" src="img/brands/car-volkswagen.webp" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Volkswagen</span><img class="v3-car-img" src="img/hero/volkswagen-card.webp" alt="" width="760" height="408" loading="lazy"></button></li>
+        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="porsche" aria-pressed="false" onclick="openCarView(this,'porsche')"><img class="v3-car-logo" src="img/brands/car-porsche.webp" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Porsche</span><img class="v3-car-img" src="img/hero/porsche-card.webp" alt="" width="760" height="350" loading="lazy"></button></li>
+        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="landrover" aria-pressed="false" onclick="openCarView(this,'landrover')"><img class="v3-car-logo" src="img/brands/car-landrover.webp" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Range Rover</span><img class="v3-car-img" src="img/hero/landrover-card.webp" alt="" width="760" height="422" loading="lazy"></button></li>
+        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="jaguar" aria-pressed="false" onclick="openCarView(this,'jaguar')"><img class="v3-car-logo" src="img/brands/car-jaguar.webp" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Jaguar</span><img class="v3-car-img" src="img/hero/jaguar-card.webp" alt="" width="760" height="346" loading="lazy"></button></li>
+        <!-- The four makes below came from the Magento catalog (logos copied from its brand tiles). No car photo yet: add <img class="v3-car-img" ...> + a <span class="v3-car-model"> when the owner sends one. -->
+        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="bentley" aria-pressed="false" onclick="openCarView(this,'bentley')"><img class="v3-car-logo" src="img/brands/car-bentley.png" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Bentley</span><img class="v3-car-img" src="img/hero/bentley-card.webp" alt="" width="760" height="391" loading="lazy"></button></li>
+        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="rollsroyce" aria-pressed="false" onclick="openCarView(this,'rollsroyce')"><img class="v3-car-logo" src="img/brands/car-rollsroyce.png" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Rolls-Royce</span><img class="v3-car-img" src="img/hero/rollsroyce-card.webp" alt="" width="760" height="383" loading="lazy"></button></li>
+        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="skoda" aria-pressed="false" onclick="openCarView(this,'skoda')"><img class="v3-car-logo" src="img/brands/car-skoda.png" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Škoda</span><img class="v3-car-img" src="img/hero/skoda-card.webp" alt="" width="760" height="323" loading="lazy"></button></li>
+        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="mini" aria-pressed="false" onclick="openCarView(this,'mini')"><img class="v3-car-logo" src="img/brands/car-mini.png" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">MINI</span><img class="v3-car-img" src="img/hero/mini-card.webp" alt="" width="760" height="359" loading="lazy"></button></li>
+    </ul>
+  </section>
+
+  <!-- 2. HERO — parts board (code/js/30-v3.js). One screen tall. On load the parts fly
        in from off-screen by themselves and settle into a labelled board; it plays once
        and never loops. The rest of the page starts below it. -->
   <section id="v3Scene" class="v3-scene" aria-labelledby="heroTitle">
@@ -311,34 +337,9 @@
     </div>
   </section>
 
-  <!-- 3. CARS WE FIT — swipe row of car cards (img/hero/<car>-sm.webp cut-outs). Each
-       card calls rdPickMake() (10-redesign.js). To change a car's photo, replace the file
-       or change its src below. Static: nothing moves. -->
-  <section id="brandBanners" class="rd-makes v3-cars" aria-labelledby="makesTitle">
-    <div class="container">
-      <div class="v3-cars-head"><span class="v3-kicker v3-kicker-lt">Cars we fit</span><h2 class="v3-h2 v3-h2-lt" id="makesTitle">Whatever you drive, <em>we have the part</em></h2></div>
-    </div>
-    <ul class="v3-car-row" aria-label="Car makes">
-        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="mercedes" aria-pressed="false" onclick="openCarView(this,'mercedes')"><img class="v3-car-logo" src="img/brands/car-mercedes.webp" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Mercedes-Benz</span><img class="v3-car-img" src="img/hero/mercedes-card.webp" alt="" width="760" height="316" loading="lazy"></button></li>
-        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="bmw" aria-pressed="false" onclick="openCarView(this,'bmw')"><img class="v3-car-logo" src="img/brands/car-bmw.webp" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">BMW</span><img class="v3-car-img" src="img/hero/bmw-card.webp" alt="" width="760" height="353" loading="lazy"></button></li>
-        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="audi" aria-pressed="false" onclick="openCarView(this,'audi')"><img class="v3-car-logo" src="img/brands/car-audi.webp" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Audi</span><img class="v3-car-img" src="img/hero/audi-card.webp" alt="" width="760" height="377" loading="lazy"></button></li>
-        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="volkswagen" aria-pressed="false" onclick="openCarView(this,'volkswagen')"><img class="v3-car-logo" src="img/brands/car-volkswagen.webp" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Volkswagen</span><img class="v3-car-img" src="img/hero/volkswagen-card.webp" alt="" width="760" height="408" loading="lazy"></button></li>
-        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="porsche" aria-pressed="false" onclick="openCarView(this,'porsche')"><img class="v3-car-logo" src="img/brands/car-porsche.webp" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Porsche</span><img class="v3-car-img" src="img/hero/porsche-card.webp" alt="" width="760" height="350" loading="lazy"></button></li>
-        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="landrover" aria-pressed="false" onclick="openCarView(this,'landrover')"><img class="v3-car-logo" src="img/brands/car-landrover.webp" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Range Rover</span><img class="v3-car-img" src="img/hero/landrover-card.webp" alt="" width="760" height="422" loading="lazy"></button></li>
-        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="jaguar" aria-pressed="false" onclick="openCarView(this,'jaguar')"><img class="v3-car-logo" src="img/brands/car-jaguar.webp" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Jaguar</span><img class="v3-car-img" src="img/hero/jaguar-card.webp" alt="" width="760" height="346" loading="lazy"></button></li>
-        <!-- The four makes below came from the Magento catalog (logos copied from its brand tiles). No car photo yet: add <img class="v3-car-img" ...> + a <span class="v3-car-model"> when the owner sends one. -->
-        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="bentley" aria-pressed="false" onclick="openCarView(this,'bentley')"><img class="v3-car-logo" src="img/brands/car-bentley.png" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Bentley</span><img class="v3-car-img" src="img/hero/bentley-card.webp" alt="" width="760" height="391" loading="lazy"></button></li>
-        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="rollsroyce" aria-pressed="false" onclick="openCarView(this,'rollsroyce')"><img class="v3-car-logo" src="img/brands/car-rollsroyce.png" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Rolls-Royce</span><img class="v3-car-img" src="img/hero/rollsroyce-card.webp" alt="" width="760" height="383" loading="lazy"></button></li>
-        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="skoda" aria-pressed="false" onclick="openCarView(this,'skoda')"><img class="v3-car-logo" src="img/brands/car-skoda.png" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">Škoda</span><img class="v3-car-img" src="img/hero/skoda-card.webp" alt="" width="760" height="323" loading="lazy"></button></li>
-        <li class="v3-car-li"><button type="button" class="rd-make v3-car" data-make="mini" aria-pressed="false" onclick="openCarView(this,'mini')"><img class="v3-car-logo" src="img/brands/car-mini.png" alt="" width="132" height="64" loading="lazy"><span class="v3-car-name">MINI</span><img class="v3-car-img" src="img/hero/mini-card.webp" alt="" width="760" height="359" loading="lazy"></button></li>
-    </ul>
-  </section>
+  
 
-  <!-- 2. WORKSHOP COLLAGE — stays directly under the hero (owner, 2026-11-15).
-       Filled by renderServiceCollage() in code/js/09-services.js. -->
-  <section id="workshopBand" class="svc-band" aria-label="Our workshop">
-    <div id="servicesBands"></div>
-  </section>
+  
 
   <!-- 4. CATEGORIES — same tiles/data-cat/onclick as before (JS reorders and
        relabels them); the photo grid layout is in 20-redesign.css. -->
@@ -363,6 +364,12 @@
         <div class="cat-card" data-cat="all" onclick="filterProducts('all')"><i class="cat-icon fa fa-car" aria-hidden="true"></i><h3>All Parts</h3><p>Browse the full catalogue</p></div>
       </div>
     </div>
+  </section>
+
+  <!-- 2. WORKSHOP COLLAGE — now sits after the categories (owner 2026-12-07: cars + parts animation first, then categories).
+       Filled by renderServiceCollage() in code/js/09-services.js. -->
+  <section id="workshopBand" class="svc-band" aria-label="Our workshop">
+    <div id="servicesBands"></div>
   </section>
 
   <!-- 5. CATALOGUE — every id/class the catalogue JS looks up is unchanged. -->

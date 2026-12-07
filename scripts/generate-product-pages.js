@@ -388,7 +388,7 @@ function renderPage(p) {
         ${availHtml}
         ${variantsHtml}
         ${p.desc ? `<div class="p-desc">${esc(p.desc)}</div>` : ''}
-        <a class="p-btn" href="../?q=${encodeURIComponent(p.name)}">View in store &amp; order &rarr;</a>
+        <a class="p-btn" rel="nofollow" href="../?q=${encodeURIComponent(p.name)}">View in store &amp; order &rarr;</a>
         <a class="p-back" href="../">&larr; Back to all parts</a>
       </div>
     </div>
