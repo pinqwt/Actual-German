@@ -500,7 +500,7 @@ body.v3 {
 .v3 .v3-cars { overflow: hidden; }
 .v3 .v3-cars .v3-car-row {
   display: flex; width: max-content; gap: 0; overflow: visible; scroll-snap-type: none;
-  padding: 4px 0 18px; animation: v3CarLoop 75s linear infinite; will-change: transform;
+  padding: 4px 0 18px; animation: v3CarLoop 40s linear infinite; will-change: transform;
 }
 .v3 .v3-cars .v3-car-li { flex: 0 0 clamp(250px, 27vw, 400px); margin-right: 12px; counter-set: car var(--n, 1); }
 .v3 .v3-cars .v3-car-li.v3-pre { opacity: 1; transform: none; }

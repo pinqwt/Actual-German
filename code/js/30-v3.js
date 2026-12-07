@@ -81,7 +81,7 @@
       if (!last) last = ts;
       var dt = Math.min(ts - last, 60); last = ts;
       if (paused || !visible || document.hidden) return;
-      pos += dt * 0.032;                        // ~32 px a second
+      pos += dt * 0.07;                         // ~70 px a second
       if (pos >= 2 * setW()) pos -= setW();
       mine = true; rowEl.scrollLeft = pos;
     }
