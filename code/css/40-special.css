@@ -120,6 +120,9 @@ body.v3 {
   .v3 .tb-febi img { max-height: 58px; }
   .v3 .tb-itrust img { max-height: 88px; max-width: 70%; }
 }
+/* "ALL PARTS" TILE = BMW CAR (2026-12-07, owner: "change the image of all parts to bmw car"): the owner's BMW M4 cut-out
+   (img/hero/bmw-card.webp) instead of the BMW engine. Beats the !important photo rules in 30-v3.css by loading later. */
+.v3 .cat-card[data-cat="all"] { background-image: url('../../img/hero/bmw-card.webp') !important; background-size: auto 52% !important; background-position: center 12% !important; }
 /* 2026-12-07 (owner: "one category missing"): that rule loses to 20-redesign's All-parts 2x2 block, so the
    desktop grid (4 columns) ended with two empty cells beside Cooling and Oils. They now take two columns each,
    which closes the last row. If more categories get products (un-hide them above) re-check this. */
