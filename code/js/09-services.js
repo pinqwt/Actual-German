@@ -228,6 +228,20 @@ function normalizeBands(raw) {
     });
 }
 
+// The collage is the only picture in its band: if one request fails (a momentary 503 from the
+// host, seen 2026-12-07 right after a deploy) the band stays black. Retry it, twice, with a
+// cache-busting query, falling back to the plain src instead of the srcset pick.
+function _svcRetryImg(el) {
+  var n = Number(el.getAttribute('data-retry') || 0);
+  if (n >= 2) return;
+  el.setAttribute('data-retry', String(n + 1));
+  var base = (el.getAttribute('src') || '').split('?')[0];
+  setTimeout(function () {
+    el.removeAttribute('srcset');
+    el.src = base + '?r=' + Date.now();
+  }, 1200 * (n + 1));
+}
+
 // Draws the single collage image with a label written over each quadrant. The
 // quadrants are a CSS grid laid over the picture rather than four separate
 // <img>s, so the owner's own composition — gutters and all — is what ships;
@@ -243,13 +257,13 @@ function renderServiceCollage(collage, labels) {
   var ALT  = _svcT('svc_collage_alt', 'German Expert: our shopfront and stock shelves, retail and wholesale');
   var isRemote = /^https?:\/\//i.test(collage);
   var img = isRemote
-    ? '<img src="' + encodeHtmlSvc(collage) + '" alt="' + encodeHtmlSvc(ALT) + '" loading="lazy" decoding="async" />'
+    ? '<img src="' + encodeHtmlSvc(collage) + '" alt="' + encodeHtmlSvc(ALT) + '" loading="lazy" decoding="async" onerror="_svcRetryImg(this)" />'
     : '<img src="' + encodeHtmlSvc(collage) + '.webp" ' +
         // Native widths of the source (800 / 1596), never upscaled.
         'srcset="' + encodeHtmlSvc(collage) + '-sm.webp 800w, ' + encodeHtmlSvc(collage) + '.webp 1596w" ' +
         // Edge to edge at every width, so the picture IS the viewport.
         'sizes="100vw" ' +
-        'alt="' + encodeHtmlSvc(ALT) + '" loading="lazy" decoding="async" />';
+        'alt="' + encodeHtmlSvc(ALT) + '" loading="lazy" decoding="async" onerror="_svcRetryImg(this)" />';
   // (The separate portrait PHONE collage was removed 2026-12-05: the new picture
   // is used whole on every screen, with the same polygon labels.)
 
