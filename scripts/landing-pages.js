@@ -5,19 +5,25 @@
  * writes whatever this returns. Pure functions, no I/O, no dependencies.
  *
  *   make/<make>.html            one per car make        ("BMW spare parts in Sharjah")
- *   make/<make>-<model>.html    one per model           ("BMW 3 Series spare parts in Sharjah")
- *   category/<slug>.html        one per part category   ("Brake parts in Sharjah")
+ *   make/<make>-<model>.html    one per model           (noindex, see INDEX_MODEL_PAGES)
+ *   <category>/index.html       one per part category   ("Brake parts in Sharjah")
+ *   <category>/<make>/index.html one per category x make that holds >= MIN_COMBO products
+ *                               ("BMW brake parts in Sharjah")
+ *   ar/index.html, ar/<category>/index.html, ar/make/<make>.html   Arabic versions (hreflang pairs)
+ *   guides/index.html, guides/<slug>.html   buying / maintenance guides (scripts/guides-content.js)
  *
  * The make -> model -> generation data is the old WordPress site category
  * tree (scripts/data/vehicle-tree.json). The pages carry real, visible copy,
  * a FAQPage + BreadcrumbList + CollectionPage JSON-LD, internal links in every
  * direction and any in-catalog products that fit the make, so they are useful
- * landing pages rather than empty shells.
+ * landing pages rather than empty shells. All internal links and assets are
+ * ABSOLUTE (SITE_BASE) so pages at any folder depth work the same.
  * ---------------------------------------------------------------------------
  */
 'use strict';
 
 const TREE = require('./data/vehicle-tree.json');
+const GUIDES = require('./guides-content.js');
 
 const CATEGORIES = [
   { slug: 'engine', label: 'Engine parts', ar: 'قطع المحرك', groups: [],
@@ -51,6 +57,15 @@ const CATEGORIES = [
 
 const GROUP = (name) => TREE.partGroups.find((g) => g.name === name);
 const catItems = (c) => c.items.concat(...c.groups.map((n) => (GROUP(n) || { items: [] }).items));
+// First guide that covers a category (used by product pages to link a relevant guide).
+const guideFor = (catSlug) => GUIDES.find((g) => g.cats.indexOf(catSlug) !== -1) || null;
+
+const UI_EN = { wa: 'Ask on WhatsApp', call: 'Call +971 52 536 4791', faqH: 'Common questions', brand: 'GERMAN EXPERT',
+  foot: '<a href="__HOME__" style="color:inherit"><strong>German Expert</strong></a> (German Xpert) Auto Spare Parts Co. Sharjah — authorized auto spare parts distributor, Sharjah, United Arab Emirates. Tel +971 52 538 7296 · WhatsApp +971 52 536 4791' };
+const UI_AR = { wa: 'اسأل عبر واتساب', call: 'اتصل +971 52 536 4791', faqH: 'أسئلة شائعة', brand: 'جيرمان إكسبرت',
+  foot: '<a href="__HOME__ar/" style="color:inherit"><strong>جيرمان إكسبرت</strong></a> لقطع غيار السيارات — موزع معتمد لقطع غيار السيارات في الشارقة، الإمارات العربية المتحدة. هاتف +971 52 538 7296 · واتساب +971 52 536 4791' };
+
+const MIN_COMBO = 3;   // a category x make page needs at least this many products, or it is not written
 
 module.exports = function buildLandingPages(ctx) {
   const { SITE_BASE, products, wa, esc, clip, slugify } = ctx;
@@ -70,6 +85,11 @@ module.exports = function buildLandingPages(ctx) {
   // Category pages live at /<slug>/ (owner 2026-12-08: germanxpert.com/<category>/<product>);
   // the old /category/<slug>.html files are redirect stubs written by generate-product-pages.js.
   const catUrl = (c) => SITE_BASE + c.slug + '/';
+  const comboUrl = (c, m) => SITE_BASE + c.slug + '/' + m.slug + '/';
+  const arHome = SITE_BASE + 'ar/';
+  const arCatUrl = (c) => SITE_BASE + 'ar/' + c.slug + '/';
+  const arMakeUrl = (m) => SITE_BASE + 'ar/make/' + m.slug + '.html';
+  const guideUrl = (g) => SITE_BASE + 'guides/' + g.slug + '.html';
 
   const fitsMake = (p, m) => (p.makes || []).indexOf(m.fitSlug || m.slug) !== -1;
   // iTrust first, then Febi, then the rest (owner 2026-12-06); the storefront
@@ -80,44 +100,64 @@ module.exports = function buildLandingPages(ctx) {
     if (b.indexOf('febi') === 0) return 1;
     return 2;
   };
+  const altOf = (p) => {
+    const b = p.brand && p.brand !== 'Generic' ? p.brand : '';
+    const has = (s) => String(p.name).toLowerCase().indexOf(String(s).toLowerCase()) !== -1;
+    return ((b && !has(b) ? b + ' ' : '') + p.name + (p.sku && !/^SKU-d+$/.test(p.sku) && !has(p.sku) ? ' ' + p.sku : '')).trim();
+  };
   const productList = (list, heading) => {
     if (!list.length) return '';
     list = list.slice().sort((a, b) => brandRank(a) - brandRank(b));
     return `<section class="blk"><h2>${esc(heading)}</h2><ul class="plist">${list.slice(0, 24).map((p) =>
-      `<li><a href="../${esc(p.href)}">${esc(p.name)}</a><span>${esc(p.sku)}</span></li>`).join('')}</ul></section>`;
+      `<li><a href="${esc(SITE_BASE + p.href)}">${esc(p.name)}</a><span>${esc(p.sku)}</span></li>`).join('')}</ul></section>`;
   };
-  // Category page: every product as a photo card (p.href = path from the site root, set by
-  // the generator), with a small search box. Same iTrust -> Febi -> rest order as the storefront.
-  const productGrid = (list, c) => {
+  // Photo-card grid of every product in a list (p.href = path from the site root, set by the
+  // generator), with a small search box. Same iTrust -> Febi -> rest order as the storefront.
+  // o = { h: heading, ph: search placeholder, none: "nothing matches" text }
+  const productGrid = (list, o) => {
     if (!list.length) return '';
     list = list.slice().sort((a, b) => brandRank(a) - brandRank(b));
     const items = list.map((p) => {
       const brand = p.brand && p.brand !== 'Generic' ? p.brand : '';
       const img = /^https?:\/\//.test(p.image || '')
-        ? `<img src="${esc(p.image)}" alt="" width="160" height="160" loading="lazy" decoding="async" />` : '<span class="noimg"></span>';
-      return `<li data-t="${esc((p.name + ' ' + brand + ' ' + p.sku).toLowerCase())}"><a href="../${esc(p.href)}">${img}` +
+        ? `<img src="${esc(p.image)}" alt="${esc(altOf(p))}" width="160" height="160" loading="lazy" decoding="async" />` : '<span class="noimg"></span>';
+      return `<li data-t="${esc((p.name + ' ' + brand + ' ' + p.sku).toLowerCase())}"><a href="${esc(SITE_BASE + p.href)}">${img}` +
         (brand ? `<em>${esc(brand)}</em>` : '') + `<b>${esc(p.name)}</b><small>${esc(p.sku)}</small></a></li>`;
     }).join('');
-    return `<section class="blk"><h2>${esc(c.label)} in our catalogue <span class="cnt" id="cnt">${list.length}</span></h2>
-<input class="fil" id="fil" type="search" placeholder="Search ${esc(c.label.toLowerCase())} by name or part number" aria-label="Search this category" autocomplete="off" />
+    return `<section class="blk"><h2>${esc(o.h)} <span class="cnt" id="cnt">${list.length}</span></h2>
+<input class="fil" id="fil" type="search" placeholder="${esc(o.ph)}" aria-label="${esc(o.ph)}" autocomplete="off" />
 <ul class="pgrid" id="pg">${items}</ul>
-<p id="none" hidden>Nothing matches. Message us on WhatsApp and we will find it for you.</p>
+<p id="none" hidden>${esc(o.none)}</p>
 <script>(function(){var i=document.getElementById('fil'),l=document.querySelectorAll('#pg li'),n=document.getElementById('cnt'),z=document.getElementById('none');i.addEventListener('input',function(){var q=i.value.toLowerCase().trim().split(/\\s+/).filter(Boolean),c=0;l.forEach(function(li){var t=li.getAttribute('data-t'),ok=q.every(function(w){return t.indexOf(w)>-1});li.hidden=!ok;if(ok)c++});n.textContent=c;z.hidden=c>0})})();</script></section>`;
+  };
+  const gridEn = (list, label) => productGrid(list, { h: label + ' in our catalogue', ph: 'Search ' + label.toLowerCase() + ' by name or part number', none: 'Nothing matches. Message us on WhatsApp and we will find it for you.' });
+  const gridAr = (list, label) => productGrid(list, { h: label + ' في الكتالوج', ph: 'ابحث بالاسم أو رقم القطعة', none: 'لا توجد نتائج. راسلنا على واتساب وسنجد لك القطعة.' });
+
+  const BIZ = {
+    '@type': ['AutoPartsStore', 'AutoRepair'], '@id': SITE_BASE + '#business',
+    name: 'German Expert Auto Spare Parts Co. Sharjah', url: SITE_BASE, telephone: ['+971 52 536 4791', '+971 52 538 7296'],
+    address: { '@type': 'PostalAddress', streetAddress: 'Industrial Area', addressLocality: 'Sharjah', addressRegion: 'Sharjah', addressCountry: 'AE' },
+    openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'], opens: '08:00', closes: '21:00' }],
+    hasMap: 'https://www.google.com/maps/search/?api=1&query=German+Expert+Auto+Spare+Parts+Co+Sharjah+Industrial+Area+Sharjah'
   };
 
   function shell(o) {
+    const lang = o.lang || 'en';
+    const ui = lang === 'ar' ? UI_AR : UI_EN;
     const crumbs = o.crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c[0], item: c[1] }));
-    const faq = {
+    const hasFaq = !!(o.faq && o.faq.length);
+    const faq = hasFaq ? {
       '@context': 'https://schema.org', '@type': 'FAQPage',
       mainEntity: o.faq.map((f) => ({ '@type': 'Question', name: f[0], acceptedAnswer: { '@type': 'Answer', text: f[1] } }))
-    };
-    const coll = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: o.h1, description: o.desc, url: o.url, inLanguage: 'en',
+    } : null;
+    const coll = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: o.h1, description: o.desc, url: o.url, inLanguage: lang,
       isPartOf: { '@type': 'WebSite', name: 'German Expert', alternateName: ['German Xpert', 'GermanXpert'], url: SITE_BASE },
-      about: { '@type': 'AutoPartsStore', '@id': SITE_BASE + '#business', name: 'German Expert Auto Spare Parts Co. Sharjah', url: SITE_BASE, telephone: '+971 52 536 4791',
-        address: { '@type': 'PostalAddress', addressLocality: 'Sharjah', addressRegion: 'Sharjah', addressCountry: 'AE' } } };
+      about: BIZ };
     const bc = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs };
-    return `<!DOCTYPE html>
-<html lang="en" dir="ltr">
+    const lds = [coll, bc].concat(hasFaq ? [faq] : []).concat(o.ld || []);
+    const alts = (o.alts || []).map((a) => `<link rel="alternate" hreflang="${a[0]}" href="${esc(a[1])}" />`).join('\n  ');
+    const out = `<!DOCTYPE html>
+<html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -126,11 +166,13 @@ module.exports = function buildLandingPages(ctx) {
   <meta name="description" content="${esc(o.desc)}" />
   <meta name="keywords" content="${esc(o.keywords)}" />
   <link rel="canonical" href="${esc(o.url)}" />
+  ${alts}
   <meta name="robots" content="${o.noindex ? 'noindex, follow' : 'index, follow'}" />
   <meta name="geo.region" content="AE-SH" />
   <meta name="geo.placename" content="Sharjah" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="German Expert" />
+  <meta property="og:locale" content="${lang === 'ar' ? 'ar_AE' : 'en_US'}" />
   <meta property="og:title" content="${esc(o.title)}" />
   <meta property="og:description" content="${esc(o.desc)}" />
   <meta property="og:url" content="${esc(o.url)}" />
@@ -139,11 +181,9 @@ module.exports = function buildLandingPages(ctx) {
   <meta name="twitter:title" content="${esc(o.title)}" />
   <meta name="twitter:description" content="${esc(o.desc)}" />
   <meta name="twitter:image" content="${SITE_BASE}og-image.jpg" />
-  <link rel="icon" href="../favicon.png" sizes="any" />
-  <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
-  <script type="application/ld+json">${jsonld(coll)}</script>
-  <script type="application/ld+json">${jsonld(bc)}</script>
-  <script type="application/ld+json">${jsonld(faq)}</script>
+  <link rel="icon" href="${SITE_BASE}favicon.png" sizes="any" />
+  <link rel="apple-touch-icon" href="${SITE_BASE}apple-touch-icon.png" />
+${lds.map((l) => `  <script type="application/ld+json">${jsonld(l)}</script>`).join('\n')}
   <style>
     :root{--red:#c1121f;--ink:#1a1a1a;--mut:#6b7280;--line:#e5e7eb}
     body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:#f6f7f9;line-height:1.65}
@@ -173,30 +213,38 @@ module.exports = function buildLandingPages(ctx) {
     .pgrid small{font-size:12px;color:var(--mut)}
     .cnt{font-size:14px;color:var(--mut);font-weight:600}
     .btn{display:inline-block;background:var(--red);color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px;margin:4px 8px 4px 0}
+    html[dir=rtl] .btn{margin:4px 0 4px 8px}
     .btn.alt{background:#16191f}
+    .gl{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+    .gl a{display:block;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink)}
+    .gl a:hover{border-color:var(--red)}.gl b{display:block;font-size:16px}.gl span{font-size:14px;color:var(--mut)}
+    .blk p{margin:0 0 12px}
     details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:700}
     footer{max-width:960px;margin:0 auto;padding:20px;color:var(--mut);font-size:13px}
     @media(max-width:640px){h1{font-size:23px}}
   </style>
 </head>
 <body>
-  <header class="hd"><a href="../"><img src="../logo.jpg" alt="" width="40" height="40" /> GERMAN EXPERT</a></header>
+  <header class="hd"><a href="${lang === 'ar' ? arHome : SITE_BASE}"><img src="${SITE_BASE}logo.jpg" alt="" width="40" height="40" /> ${ui.brand}</a></header>
   <main>
     <nav class="crumb">${o.crumbs.map((c, i) => i === o.crumbs.length - 1 ? esc(c[0]) : `<a href="${esc(c[1])}">${esc(c[0])}</a>`).join(' &rsaquo; ')}</nav>
     <h1>${esc(o.h1)}</h1>
-    <p class="ar" lang="ar" dir="rtl">${esc(o.ar)}</p>
+    ${o.ar ? `<p class="ar" lang="ar" dir="rtl">${esc(o.ar)}</p>` : ''}
     <div class="blk"><p class="lead">${o.lead}</p>
-      <a class="btn" href="${esc(waLink(o.waText))}">Ask on WhatsApp</a><a class="btn alt" href="tel:+${wa}">Call +971 52 536 4791</a></div>
+      <a class="btn" href="${esc(waLink(o.waText))}">${ui.wa}</a><a class="btn alt" href="tel:+${wa}">${ui.call}</a></div>
 ${o.body}
-    <section class="blk"><h2>Common questions</h2>
+${hasFaq ? `    <section class="blk"><h2>${ui.faqH}</h2>
 ${o.faq.map((f) => `      <details><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join('\n')}
-    </section>
+    </section>` : ''}
   </main>
-  <footer><a href="../" style="color:inherit"><strong>German Expert</strong></a> (German Xpert) Auto Spare Parts Co. Sharjah — authorized auto spare parts distributor, Sharjah, United Arab Emirates.
-    Tel +971 52 538 7296 · WhatsApp +971 52 536 4791</footer>
+  <footer>${ui.foot.replace(/__HOME__/g, SITE_BASE)}</footer>
 </body>
 </html>
 `;
+    // Right-to-left pages: keep phone numbers in left-to-right order (a bare "+971 52 536 4791" renders reversed).
+    if (lang !== 'ar') return out;
+    const i = out.indexOf('<body>');
+    return out.slice(0, i) + out.slice(i).replace(/\+971 \d\d \d{3} \d{4}/g,'<bdi dir="ltr">$&</bdi>');
   }
 
   // Brand name as the anchor text of the breadcrumb link to the homepage: it tells
@@ -205,7 +253,14 @@ ${o.faq.map((f) => `      <details><summary>${esc(f[0])}</summary><p>${esc(f[1])
   // Only categories that actually hold products get a page or a link: the empty
   // ones (accessories, exhaust...) used to rank in Google ahead of the homepage.
   const liveCats = CATEGORIES.filter((c) => products.some((p) => p.category === c.slug));
-  const catLinks = (rel) => liveCats.map((c) => `<li><a href="${rel}${c.slug}/">${esc(c.label)}</a></li>`).join('');
+  const catLinks = () => liveCats.map((c) => `<li><a href="${catUrl(c)}">${esc(c.label)}</a></li>`).join('');
+  // Category x make pages that have enough products to be worth a page.
+  const comboList = (c, m) => products.filter((p) => p.category === c.slug && fitsMake(p, m));
+  const combos = new Set();
+  for (const c of liveCats) for (const m of makes) if (comboList(c, m).length >= MIN_COMBO) combos.add(c.slug + '|' + m.slug);
+  const hasCombo = (c, m) => combos.has(c.slug + '|' + m.slug);
+  const guideChips = (list) => list.length
+    ? `<section class="blk"><h2>Helpful guides</h2><ul class="chips">${list.map((g) => `<li><a href="${guideUrl(g)}">${esc(g.h1)}</a></li>`).join('')}</ul></section>` : '';
   const faqCommon = (what) => [
     ['How do I make sure I get the right part for my ' + what + '?',
       'Send us your chassis (VIN) number or a photo of the old part on WhatsApp at +971 52 536 4791 and we will match the exact part number for your ' + what + ' before you buy.'],
@@ -214,21 +269,33 @@ ${o.faq.map((f) => `      <details><summary>${esc(f[0])}</summary><p>${esc(f[1])
     ['Do you deliver across Sharjah?', 'Yes — message us on WhatsApp with your area and we will confirm the delivery time.'],
     ['Do you sell genuine parts?', 'We are an authorized distributor of auto spare parts in Sharjah, supplying genuine and OEM-quality parts. Tell us which you prefer and we will quote accordingly.']
   ];
+  const faqAr = (what) => [
+    ['كيف أتأكد من القطعة المناسبة لسيارتي' + (what ? ' ' + what : '') + '؟',
+      'أرسل لنا رقم الشاصيه (VIN) أو صورة القطعة القديمة على واتساب +971 52 536 4791 وسنطابق رقم القطعة قبل الشراء.'],
+    ['أين أشتري قطع غيار ' + (what || 'السيارات الألمانية') + ' في الشارقة؟',
+      'جيرمان إكسبرت لقطع غيار السيارات في الشارقة. يمكنك زيارتنا أو الاتصال على +971 52 538 7296 أو مراسلتنا على واتساب.'],
+    ['هل توصلون داخل الشارقة؟', 'نعم، أرسل لنا منطقتك على واتساب وسنؤكد موعد التوصيل.'],
+    ['هل تبيعون قطعاً أصلية؟', 'نحن موزع معتمد لقطع غيار السيارات في الشارقة ونوفر قطعاً أصلية وبجودة الأصلية. أخبرنا بما تفضله وسنعطيك السعر المناسب.']
+  ];
 
   // ── make pages + model pages ──────────────────────────────────────────────
   for (const m of makes) {
     const fit = products.filter((p) => fitsMake(p, m));
     const modelList = m.models.length
       ? `<section class="blk"><h2>${esc(m.label)} models we supply parts for</h2><ul class="chips">${m.models.map((md) =>
-          `<li><a href="${modelSlug(m, md)}.html">${esc(m.label + ' ' + md.name)}</a></li>`).join('')}</ul></section>`
+          `<li><a href="${modelUrl(m, md)}">${esc(m.label + ' ' + md.name)}</a></li>`).join('')}</ul></section>`
       : '';
     const trucks = m.trucks ? ' We also stock Mercedes truck and commercial vehicle parts.' : '';
     const kwEn = [`${m.label} spare parts Sharjah`, `${m.short} auto parts Sharjah`, `${m.label} genuine parts Sharjah`, `${m.short} parts Sharjah`,
       `${m.label} service parts Sharjah`, 'auto spare parts Sharjah', 'German Expert Auto Spare Parts Sharjah'];
+    const byType = liveCats.map((c) => hasCombo(c, m)
+      ? `<li><a href="${comboUrl(c, m)}">${esc(m.label + ' ' + c.label.toLowerCase())}</a></li>`
+      : `<li><a href="${catUrl(c)}">${esc(c.label)}</a></li>`).join('');
     pages.push({
       rel: 'make/' + m.slug + '.html', priority: '0.8', changefreq: 'weekly',
       html: shell({
         url: makeUrl(m),
+        alts: [['en', makeUrl(m)], ['ar', arMakeUrl(m)], ['x-default', makeUrl(m)]],
         title: clip(`${m.label} Spare Parts Sharjah | German Expert`, 65),
         desc: clip(`Genuine ${m.label} spare parts in Sharjah from German Expert Auto Spare Parts Co., Sharjah — brakes, engine, suspension, cooling, electrical and more.`, 158),
         keywords: kwEn.concat([`قطع غيار ${m.ar} الشارقة`, `${m.ar} قطع غيار السيارات الشارقة`, 'جيرمان إكسبرت قطع غيار السيارات الشارقة']).join(', '),
@@ -240,7 +307,8 @@ ${o.faq.map((f) => `      <details><summary>${esc(f[0])}</summary><p>${esc(f[1])
         faq: faqCommon(m.label),
         body: modelList +
           productList(fit, `${m.label} parts in our catalogue`) +
-          `<section class="blk"><h2>Browse by part type</h2><ul class="chips">${catLinks('../')}</ul></section>`
+          `<section class="blk"><h2>Browse ${esc(m.label)} parts by type</h2><ul class="chips">${byType}</ul></section>` +
+          guideChips(GUIDES)
       })
     });
 
@@ -251,7 +319,7 @@ ${o.faq.map((f) => `      <details><summary>${esc(f[0])}</summary><p>${esc(f[1])
         : '';
       const sib = m.models.filter((x) => x !== md);
       const siblings = sib.length
-        ? `<section class="blk"><h2>Other ${esc(m.label)} models</h2><ul class="chips">${sib.map((x) => `<li><a href="${modelSlug(m, x)}.html">${esc(x.name)}</a></li>`).join('')}</ul></section>`
+        ? `<section class="blk"><h2>Other ${esc(m.label)} models</h2><ul class="chips">${sib.map((x) => `<li><a href="${modelUrl(m, x)}">${esc(x.name)}</a></li>`).join('')}</ul></section>`
         : '';
       pages.push({
         rel: 'make/' + modelSlug(m, md) + '.html', priority: '0.7', changefreq: 'weekly',
@@ -270,7 +338,7 @@ ${o.faq.map((f) => `      <details><summary>${esc(f[0])}</summary><p>${esc(f[1])
           crumbs: [home, [m.label + ' parts', makeUrl(m)], [md.name, modelUrl(m, md)]],
           faq: faqCommon(full),
           body: gens + productList(fit, `${m.label} parts in our catalogue`) + siblings +
-            `<section class="blk"><h2>Parts for the ${esc(full)} by type</h2><ul class="chips">${catLinks('../')}</ul></section>`
+            `<section class="blk"><h2>Parts for the ${esc(full)} by type</h2><ul class="chips">${catLinks()}</ul></section>`
         })
       });
     }
@@ -280,10 +348,14 @@ ${o.faq.map((f) => `      <details><summary>${esc(f[0])}</summary><p>${esc(f[1])
   for (const c of liveCats) {
     const items = catItems(c);
     const list = products.filter((p) => p.category === c.slug);
+    const makeChips = makes.map((m) => hasCombo(c, m)
+      ? `<li><a href="${comboUrl(c, m)}">${esc(m.label + ' ' + c.label.toLowerCase())}</a></li>`
+      : `<li><a href="${makeUrl(m)}">${esc(m.label)}</a></li>`).join('');
     pages.push({
       rel: c.slug + '/index.html', loc: c.slug + '/', catSlug: c.slug, priority: '0.7', changefreq: 'weekly',
       html: shell({
         url: catUrl(c),
+        alts: [['en', catUrl(c)], ['ar', arCatUrl(c)], ['x-default', catUrl(c)]],
         title: clip(`${c.label} Sharjah | German Expert`, 65),
         desc: clip(`${c.label} for German and European cars in Sharjah — ${c.blurb}`, 158),
         keywords: [`${c.label} Sharjah`, `${c.label.toLowerCase()} for German cars Sharjah`, 'European auto parts Sharjah', 'auto spare parts Sharjah', 'Sharjah industrial area'].concat(items.slice(0, 6).map((i) => `${i} Sharjah`)).concat([`${c.ar} الشارقة`]).join(', '),
@@ -294,8 +366,157 @@ ${o.faq.map((f) => `      <details><summary>${esc(f[0])}</summary><p>${esc(f[1])
         crumbs: [home, [c.label, catUrl(c)]],
         faq: faqCommon('car'),
         body: (items.length ? `<section class="blk"><h2>What we supply</h2><ul class="chips">${items.map((i) => `<li><span>${esc(i)}</span></li>`).join('')}</ul></section>` : '') +
-          productGrid(list, c) +
-          `<section class="blk"><h2>Shop by car make</h2><ul class="chips">${makes.map((m) => `<li><a href="../make/${m.slug}.html">${esc(m.label)}</a></li>`).join('')}</ul></section>`
+          gridEn(list, c.label) +
+          `<section class="blk"><h2>Shop ${esc(c.label.toLowerCase())} by car make</h2><ul class="chips">${makeChips}</ul></section>` +
+          guideChips(GUIDES.filter((g) => g.cats.indexOf(c.slug) !== -1).concat(GUIDES.filter((g) => g.cats.indexOf(c.slug) === -1)).slice(0, 3))
+      })
+    });
+  }
+
+  // ── category x make pages ("BMW brake parts in Sharjah") ───────────────────
+  for (const c of liveCats) {
+    for (const m of makes) {
+      if (!hasCombo(c, m)) continue;
+      const list = comboList(c, m);
+      const lc = c.label.toLowerCase();
+      const full = `${m.label} ${lc}`;
+      const brands = [];
+      list.slice().sort((a, b) => brandRank(a) - brandRank(b)).forEach((p) => {
+        if (p.brand && p.brand !== 'Generic' && brands.indexOf(p.brand) === -1) brands.push(p.brand);
+      });
+      const sup = catItems(c).slice(0, 4).map((s) => s.toLowerCase());
+      const otherMakes = makes.filter((x) => x !== m && hasCombo(c, x));
+      const otherCats = liveCats.filter((x) => x !== c);
+      const g = guideFor(c.slug);
+      pages.push({
+        rel: c.slug + '/' + m.slug + '/index.html', loc: c.slug + '/' + m.slug + '/', priority: '0.7', changefreq: 'weekly',
+        html: shell({
+          url: comboUrl(c, m),
+          title: clip(`${m.label} ${lc} Sharjah | German Expert`, 65),
+          desc: clip(`${full} in Sharjah: ${list.length} items${brands.length ? ' from ' + brands.slice(0, 3).join(', ') : ''}. German Expert Auto Spare Parts Co., Sharjah. Send your VIN on WhatsApp.`, 158),
+          keywords: [`${full} Sharjah`, `${m.short} ${lc} Sharjah`, `${m.label} ${lc} genuine Sharjah`, `${m.label} spare parts Sharjah`, 'auto spare parts Sharjah'].concat([`${c.ar} ${m.ar} الشارقة`]).join(', '),
+          h1: `${m.label} ${c.label} in Sharjah`,
+          ar: `${c.ar} ${m.ar} في الشارقة — جيرمان إكسبرت لقطع غيار السيارات`,
+          lead: `German Expert Auto Spare Parts Co. in Sharjah lists ${list.length} ${esc(full)} in its catalogue${brands.length ? ', from brands including ' + esc(brands.slice(0, 3).join(', ')) : ''}.${sup.length ? ' Typical items: ' + esc(sup.join(', ')) + '.' : ''} Send us your ${esc(m.label)} model and chassis number and we will confirm the exact part.`,
+          waText: `Hi, I need ${lc} for my ${m.label}`,
+          crumbs: [home, [c.label, catUrl(c)], [`${m.label} ${lc}`, comboUrl(c, m)]],
+          faq: [
+            [`Do you have ${full} in Sharjah?`, `Our catalogue lists ${list.length} items for ${m.label} in this category. Stock changes, so message us on WhatsApp to confirm the part you need is available.`],
+            [`How do I know which ${m.label} part fits my car?`, 'Send the chassis (VIN) number or a photo of the old part on WhatsApp at +971 52 536 4791 and we will match the exact part number before you buy.']
+          ].concat(faqCommon(m.label).slice(2)),
+          body: gridEn(list, `${m.label} ${c.label}`) +
+            (otherMakes.length ? `<section class="blk"><h2>${esc(c.label)} for other makes</h2><ul class="chips">${otherMakes.map((x) => `<li><a href="${comboUrl(c, x)}">${esc(x.label)}</a></li>`).join('')}</ul></section>` : '') +
+            `<section class="blk"><h2>Other ${esc(m.label)} parts</h2><ul class="chips">${otherCats.map((x) => hasCombo(x, m)
+              ? `<li><a href="${comboUrl(x, m)}">${esc(m.label + ' ' + x.label.toLowerCase())}</a></li>`
+              : `<li><a href="${catUrl(x)}">${esc(x.label)}</a></li>`).join('')}<li><a href="${makeUrl(m)}">All ${esc(m.label)} parts</a></li></ul></section>` +
+            guideChips(g ? [g] : [])
+        })
+      });
+    }
+  }
+
+  // ── Arabic pages (hreflang pairs of the English ones) ──────────────────────
+  const arCats = liveCats.map((c) => `<li><a href="${arCatUrl(c)}">${esc(c.ar)}</a></li>`).join('');
+  const arMakes = makes.map((m) => `<li><a href="${arMakeUrl(m)}">${esc('قطع غيار ' + m.ar)}</a></li>`).join('');
+  pages.push({
+    rel: 'ar/index.html', loc: 'ar/', priority: '0.7', changefreq: 'weekly',
+    html: shell({
+      lang: 'ar', url: arHome,
+      alts: [['en', SITE_BASE], ['ar', arHome], ['x-default', SITE_BASE]],
+      title: 'قطع غيار السيارات الألمانية في الشارقة | جيرمان إكسبرت',
+      desc: 'جيرمان إكسبرت لقطع غيار السيارات في الشارقة: مرسيدس، بي إم دبليو، أودي، فولكس فاجن، بورشه، جاكوار، رنج روفر وتويوتا. تصفح حسب نوع القطعة أو الماركة.',
+      keywords: 'قطع غيار السيارات الشارقة, قطع غيار مرسيدس الشارقة, قطع غيار بي ام دبليو الشارقة, قطع غيار أودي الشارقة, قطع غيار فولكس فاجن الشارقة, جيرمان إكسبرت, الشارقة الصناعية',
+      h1: 'قطع غيار السيارات الألمانية في الشارقة',
+      lead: 'جيرمان إكسبرت لقطع غيار السيارات في الشارقة توفر قطع غيار مرسيدس وبي إم دبليو وأودي وفولكس فاجن وبورشه وجاكوار ورنج روفر وتويوتا. أرسل لنا طراز سيارتك ورقم الشاصيه وسنجد لك القطعة المناسبة.',
+      waText: 'مرحباً، أحتاج قطع غيار لسيارتي',
+      crumbs: [['جيرمان إكسبرت', SITE_BASE], ['العربية', arHome]],
+      faq: faqAr(''),
+      body: `<section class="blk"><h2>تصفح حسب نوع القطعة</h2><ul class="chips">${arCats}</ul></section>` +
+        `<section class="blk"><h2>تصفح حسب الماركة</h2><ul class="chips">${arMakes}</ul></section>` +
+        `<section class="blk"><p><a href="${SITE_BASE}">English version</a></p></section>`
+    })
+  });
+  for (const c of liveCats) {
+    const list = products.filter((p) => p.category === c.slug);
+    pages.push({
+      rel: 'ar/' + c.slug + '/index.html', loc: 'ar/' + c.slug + '/', priority: '0.6', changefreq: 'weekly',
+      html: shell({
+        lang: 'ar', url: arCatUrl(c),
+        alts: [['en', catUrl(c)], ['ar', arCatUrl(c)], ['x-default', catUrl(c)]],
+        title: clip(`${c.ar} في الشارقة | جيرمان إكسبرت`, 65),
+        desc: clip(`${c.ar} للسيارات الألمانية والأوروبية في الشارقة من جيرمان إكسبرت لقطع غيار السيارات. أرسل لنا طراز سيارتك ورقم الشاصيه وسنجد القطعة المناسبة.`, 158),
+        keywords: `${c.ar} الشارقة, ${c.ar} للسيارات الألمانية, قطع غيار السيارات الشارقة, جيرمان إكسبرت`,
+        h1: `${c.ar} في الشارقة`,
+        lead: `${esc(c.ar)} لسيارات مرسيدس وبي إم دبليو وأودي وفولكس فاجن وبورشه من جيرمان إكسبرت لقطع غيار السيارات في الشارقة. أرسل لنا طراز سيارتك ورقم الشاصيه وسنجد لك القطعة المناسبة.`,
+        waText: `مرحباً، أحتاج ${c.ar} لسيارتي`,
+        crumbs: [['جيرمان إكسبرت', SITE_BASE], ['العربية', arHome], [c.ar, arCatUrl(c)]],
+        faq: faqAr(''),
+        body: gridAr(list, c.ar) +
+          `<section class="blk"><h2>تصفح حسب الماركة</h2><ul class="chips">${arMakes}</ul></section>` +
+          `<section class="blk"><p><a href="${catUrl(c)}">English version</a></p></section>`
+      })
+    });
+  }
+  for (const m of makes) {
+    const fit = products.filter((p) => fitsMake(p, m));
+    pages.push({
+      rel: 'ar/make/' + m.slug + '.html', loc: 'ar/make/' + m.slug + '.html', priority: '0.6', changefreq: 'weekly',
+      html: shell({
+        lang: 'ar', url: arMakeUrl(m),
+        alts: [['en', makeUrl(m)], ['ar', arMakeUrl(m)], ['x-default', makeUrl(m)]],
+        title: clip(`قطع غيار ${m.ar} الشارقة | جيرمان إكسبرت`, 65),
+        desc: clip(`قطع غيار ${m.ar} في الشارقة من جيرمان إكسبرت لقطع غيار السيارات: فرامل ومحرك وتعليق وتبريد وكهرباء وأكثر. تواصل معنا عبر واتساب.`, 158),
+        keywords: `قطع غيار ${m.ar} الشارقة, ${m.ar} قطع غيار السيارات الشارقة, جيرمان إكسبرت قطع غيار السيارات الشارقة`,
+        h1: `قطع غيار ${m.ar} في الشارقة`,
+        lead: `جيرمان إكسبرت لقطع غيار السيارات في الشارقة توفر قطع غيار ${esc(m.ar)}: فلاتر وفحمات فرامل وقطع المحرك والتعليق والتبريد والكهرباء. أرسل لنا طراز سيارتك ورقم الشاصيه وسنجد لك القطعة المناسبة.`,
+        waText: `مرحباً، أحتاج قطع غيار لسيارتي ${m.ar}`,
+        crumbs: [['جيرمان إكسبرت', SITE_BASE], ['العربية', arHome], [`قطع غيار ${m.ar}`, arMakeUrl(m)]],
+        faq: faqAr(m.ar),
+        body: productList(fit, `قطع غيار ${m.ar} في الكتالوج`) +
+          `<section class="blk"><h2>تصفح حسب نوع القطعة</h2><ul class="chips">${arCats}</ul></section>` +
+          `<section class="blk"><p><a href="${makeUrl(m)}">English version</a></p></section>`
+      })
+    });
+  }
+
+  // ── guides ───────────────────────────────────────────────────────────────
+  const guidesIndexUrl = SITE_BASE + 'guides/';
+  const guidesCrumb = ['Guides', guidesIndexUrl];
+  pages.push({
+    rel: 'guides/index.html', loc: 'guides/', priority: '0.6', changefreq: 'monthly',
+    html: shell({
+      url: guidesIndexUrl,
+      title: 'Car Parts Guides for German Cars in Sharjah | German Expert',
+      desc: 'Plain-language guides from German Expert, Sharjah: finding the right part, brakes, filters and oil, cooling and A/C, suspension, and genuine vs OEM parts.',
+      keywords: 'car parts guide Sharjah, German car maintenance Sharjah, brake pads guide, air filter UAE, A/C care UAE summer',
+      h1: 'Car Parts Guides for German Cars',
+      lead: 'Short, practical guides from the German Expert parts counter in Sharjah: what to check, what wears out, and how to order the right part.',
+      waText: 'Hi, I have a question about a part',
+      crumbs: [home, guidesCrumb],
+      faq: [],
+      body: `<section class="blk"><ul class="gl">${GUIDES.map((g) => `<li><a href="${guideUrl(g)}"><b>${esc(g.h1)}</b><span>${esc(g.desc)}</span></a></li>`).join('')}</ul></section>`
+    })
+  });
+  for (const g of GUIDES) {
+    const gcats = (g.cats.length ? liveCats.filter((c) => g.cats.indexOf(c.slug) !== -1) : liveCats);
+    const others = GUIDES.filter((x) => x !== g);
+    pages.push({
+      rel: 'guides/' + g.slug + '.html', loc: 'guides/' + g.slug + '.html', priority: '0.6', changefreq: 'monthly',
+      html: shell({
+        url: guideUrl(g),
+        title: clip(g.title, 70),
+        desc: clip(g.desc, 158),
+        keywords: [g.h1, 'German car parts Sharjah', 'auto spare parts Sharjah'].join(', '),
+        h1: g.h1,
+        lead: esc(g.lead),
+        waText: 'Hi, I read your guide and need a part',
+        crumbs: [home, guidesCrumb, [g.h1, guideUrl(g)]],
+        faq: g.faq,
+        ld: [{ '@context': 'https://schema.org', '@type': 'Article', headline: g.h1, description: g.desc, inLanguage: 'en', mainEntityOfPage: guideUrl(g),
+          author: { '@id': SITE_BASE + '#business' }, publisher: { '@id': SITE_BASE + '#business' }, image: SITE_BASE + 'og-image.jpg' }],
+        body: g.sections.map((s) => `<section class="blk"><h2>${esc(s.h)}</h2>${s.p.map((t) => `<p>${esc(t)}</p>`).join('')}</section>`).join('') +
+          `<section class="blk"><h2>Shop the parts</h2><ul class="chips">${gcats.map((c) => `<li><a href="${catUrl(c)}">${esc(c.label)}</a></li>`).join('')}${makes.map((m) => `<li><a href="${makeUrl(m)}">${esc(m.label)} parts</a></li>`).join('')}</ul></section>` +
+          `<section class="blk"><h2>More guides</h2><ul class="chips">${others.map((x) => `<li><a href="${guideUrl(x)}">${esc(x.h1)}</a></li>`).join('')}</ul></section>`
       })
     });
   }
@@ -303,3 +524,5 @@ ${o.faq.map((f) => `      <details><summary>${esc(f[0])}</summary><p>${esc(f[1])
 };
 module.exports.CATEGORIES = CATEGORIES;
 module.exports.MAKES = TREE.makes;
+module.exports.GUIDES = GUIDES;
+module.exports.guideFor = guideFor;

@@ -31,6 +31,8 @@
        Arabic toggle is disabled — restore both together with ARABIC_ENABLED. -->
   <link rel="alternate" hreflang="en" href="https://germanxpert.com/" />
   <link rel="alternate" hreflang="x-default" href="https://germanxpert.com/" />
+  <!-- ar = the static Arabic landing pages under /ar/ (written by scripts/landing-pages.js), not the client-side toggle. -->
+  <link rel="alternate" hreflang="ar" href="https://germanxpert.com/ar/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="German Expert" />
   <meta property="og:title" content="German Expert | Genuine European Car Parts, Sharjah" />
@@ -71,10 +73,14 @@
     "url": "https://germanxpert.com/",
     "telephone": ["+971 52 536 4791", "+971 52 538 7296"],
     "priceRange": "AED",
+    "openingHoursSpecification": [{ "@type": "OpeningHoursSpecification", "dayOfWeek": ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"], "opens": "08:00", "closes": "21:00" }],
+    "hasMap": "https://www.google.com/maps/search/?api=1&query=German+Expert+Auto+Spare+Parts+Co+Sharjah+Industrial+Area+Sharjah",
+    "knowsAbout": ["Mercedes-Benz spare parts", "BMW spare parts", "Audi spare parts", "Volkswagen spare parts", "Porsche spare parts", "Brake parts", "Suspension parts", "Filters", "Cooling and A/C parts"],
     "currenciesAccepted": "AED",
     "areaServed": { "@type": "City", "name": "Sharjah" },
     "address": {
       "@type": "PostalAddress",
+      "streetAddress": "Industrial Area",
       "addressLocality": "Sharjah",
       "addressRegion": "Sharjah",
       "addressCountry": "AE"
@@ -657,6 +663,12 @@
         <a href="filters/">Filters</a>
         <a href="cooling/">Cooling and A/C parts</a>
         <a href="oils-fluids/">Oils and fluids</a>
+      </div>
+      <div><h3>Guides and Arabic</h3>
+        <a href="guides/">Car parts guides</a>
+        <a href="guides/brake-pads-and-discs-when-to-replace.html">When to replace brake pads</a>
+        <a href="guides/find-the-right-part-for-your-german-car.html">Find the right part</a>
+        <a href="ar/" lang="ar" hreflang="ar">قطع غيار السيارات بالعربية</a>
       </div>
     </nav>
     <div class="container rd-foot-bottom">

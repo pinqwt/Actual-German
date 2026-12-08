@@ -169,10 +169,12 @@ function loadManifest() {
     return {};
   }
 }
+const PAGE_TEMPLATE_VERSION = 'seo-2026-12-08';
 function hashProduct(p) {
   // Fields that materially affect the generated page or sitemap entry.
   // Order matters so the hash is stable across runs.
   const payload = JSON.stringify([
+    PAGE_TEMPLATE_VERSION,   // bump when renderPage()'s output changes, so lastmod moves once
     p.name, p.brand, p.category, p.price, p.priceHidden,
     p.desc, p.image, p.sku, p.keywords, p.variants,
     p.availability, Math.round((p.reviewAvg || 0) * 10) / 10, p.reviewCount || 0
@@ -231,33 +233,47 @@ function skuLabel(id, skuMap) {
 // Flags products whose generated <title> would be identical to another's, so
 // renderPage() can disambiguate them with the SKU (duplicate titles compete
 // with each other in search results).
+// Title text of a product: the name, plus " — brand" unless the name already carries the brand.
+function titleNameOf(p) {
+  const brandTxt = (p.brand && p.brand !== 'Generic') ? p.brand : '';
+  return (brandTxt && String(p.name).toLowerCase().indexOf(brandTxt.toLowerCase()) === -1) ? p.name + ' — ' + brandTxt : p.name;
+}
 function markDuplicateTitles(products) {
-  const key = (p) => {
-    const brandTxt = (p.brand && p.brand !== 'Generic') ? p.brand : '';
-    return clip(brandTxt ? p.name + ' — ' + brandTxt : p.name, 65).toLowerCase();
-  };
+  const key = (p) => clip(titleNameOf(p), 58).toLowerCase();
   const counts = {};
   for (const p of products) counts[key(p)] = (counts[key(p)] || 0) + 1;
   for (const p of products) p.dupTitle = counts[key(p)] > 1;
 }
 
 // ── Page template ───────────────────────────────────────────────────────────
-function renderPage(p) {
-  const url = p.url;   // https://germanxpert.com/<category>/<slug>  (set in main())
+// make slug as stored in fitment_map (fitSlug or slug) -> label / landing-page slug
+const makeLabel = {}, makeSlugOf = {};
+for (const m of buildLandingPages.MAKES) { makeLabel[m.fitSlug || m.slug] = m.label; makeSlugOf[m.fitSlug || m.slug] = m.slug; }
+
+function renderPage(p, related) {
+  const url = p.url;  // https://germanxpert.com/<category>/<slug>  (set in main())
   const brandTxt = (p.brand && p.brand !== 'Generic') ? p.brand : '';
   const catDef = buildLandingPages.CATEGORIES.find((c) => c.slug === p.category);
   const catTxt = catDef ? catDef.label : (p.category || '').replace(/-/g, ' ');
   const catUrl = catDef ? SITE_BASE + catDef.slug + '/' : null;
-  const titleName = brandTxt ? p.name + ' — ' + brandTxt : p.name;
+  const titleName = titleNameOf(p);
   // Products whose name/brand collapse to an identical title (size/pack variants
   // listed as separate products) get their SKU appended — see markDuplicateTitles().
+  // "Sharjah" is the local-search signal: added when the name is short enough, else the part number
+  // at the end of the name is kept in full (owner asked for better ranking 2026-12-08).
   const title = p.dupTitle
-    ? clip(titleName, 50) + ' (' + p.sku + ') | German Expert'
-    : clip(titleName, 65) + ' | German Expert';
-  const descBase = p.desc
-    ? p.desc
-    : [brandTxt, p.name, catTxt ? 'in ' + catTxt : '', 'Buy from German Expert Auto Spare Parts Co., Sharjah.']
-        .filter(Boolean).join(' ');
+    ? clip(titleName, 40) + ' (' + p.sku + ') | German Expert'
+    : (titleName.length <= 40 ? titleName + ' | German Expert Sharjah' : clip(titleName, 58) + ' | German Expert');
+  const realSku = !/^SKU-\d+$/.test(p.sku);   // a real OE/part number, not the generated fallback
+  const fitLabels = (p.makes || []).map((s) => makeLabel[s]).filter(Boolean);
+  // Always built from the facts (the scraped description is a spec dump, a poor search snippet;
+  // it still shows in full on the page).
+  const nameHas = (s) => String(p.name).toLowerCase().indexOf(String(s).toLowerCase()) !== -1;
+  const descBase = [brandTxt && !nameHas(brandTxt) ? brandTxt : '', p.name, realSku && !nameHas(p.sku) ? '(Part No. ' + p.sku + ')' : '',
+       fitLabels.length ? 'for ' + fitLabels.slice(0, 3).join(', ') : '',
+       catTxt ? '— ' + catTxt.toLowerCase() : '',
+       'from German Expert Auto Spare Parts Co., Sharjah. Enquire on WhatsApp.']
+    .filter(Boolean).join(' ');
   const metaDesc = clip(descBase, 155);
   const SHOW_PRICES = false;   // owner 2026-12-02: no prices anywhere, enquire on WhatsApp
  const priceShown = (SHOW_PRICES && p.price > 0 && !p.priceHidden);
@@ -271,6 +287,7 @@ function renderPage(p) {
     name: p.name,
     description: p.desc || undefined,
     sku: p.sku,
+    mpn: realSku ? p.sku : undefined,
     brand: brandTxt ? { '@type': 'Brand', name: brandTxt } : undefined,
     category: p.category || undefined,
     keywords: p.keywords || undefined,
@@ -306,7 +323,16 @@ function renderPage(p) {
   const availHtml = priceShown
     ? `<p class="p-avail ${inStock ? 'in' : 'out'}">${inStock ? '✔ In stock' : '✖ Out of stock'}</p>`
     : '';
-  const imgHtml = `<img class="p-img" src="${esc(ogImage)}" alt="${esc(p.name)}" width="480" height="480" />`;
+  const imgHtml = `<img class="p-img" src="${esc(ogImage)}" alt="${esc((brandTxt && !nameHas(brandTxt) ? brandTxt + ' ' : '') + p.name + (realSku && !nameHas(p.sku) ? ' ' + p.sku : '') + ' — German Expert Sharjah')}" width="480" height="480" />`;
+  // Internal links: the makes this part fits, a guide for its category, and up to 6 related parts.
+  const guide = buildLandingPages.guideFor(p.category);
+  const fitLinks = (p.makes || []).filter((s) => makeLabel[s]).map((s) =>
+    `<li><a href="${SITE_BASE}make/${makeSlugOf[s]}.html">${esc(makeLabel[s])} parts</a></li>`).join('');
+  const relHtml = (related && related.length)
+    ? `<section class="p-rel"><h2>More ${esc(catTxt.toLowerCase())}</h2><ul>${related.map((r) =>
+        `<li><a href="${esc(SITE_BASE + r.href)}">${esc(r.name)}</a></li>`).join('')}</ul></section>` : '';
+  const linksHtml = (fitLinks || guide)
+    ? `<section class="p-rel"><h2>Fits &amp; guides</h2><ul>${fitLinks}${guide ? `<li><a href="${SITE_BASE}guides/${guide.slug}.html">${esc(guide.h1)}</a></li>` : ''}</ul></section>` : '';
   // Mirrors the storefront's variant price gating (code/js/02-catalog-render.js
   // cardVariantChange / the select options): only show a per-option price
   // when prices aren't hidden and the option's price actually differs.
@@ -373,6 +399,11 @@ function renderPage(p) {
     .p-btn{display:inline-block;background:#c1121f;color:#fff;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:10px;font-size:15px}
     .p-back{display:inline-block;margin-left:14px;color:#6b7280;text-decoration:none;font-size:14px}
     footer{max-width:960px;margin:0 auto;padding:24px 20px;color:#6b7280;font-size:13px;line-height:1.7}
+    .p-rel{margin:22px 0 0;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:18px 24px}
+    .p-rel h2{font-size:16px;margin:0 0 10px}
+    .p-rel ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+    .p-rel a{display:inline-block;font-size:14px;color:#1f2937;background:#f3f4f6;border:1px solid #e5e7eb;border-radius:8px;padding:6px 12px;text-decoration:none}
+    .p-rel a:hover{border-color:#c1121f;color:#c1121f}
     @media(max-width:640px){.p-wrap{padding:16px}h1{font-size:22px}}
   </style>
 </head>
@@ -395,6 +426,8 @@ function renderPage(p) {
         <a class="p-back" href="${catUrl ? './' : '../'}">&larr; ${catUrl ? 'All ' + esc(catTxt.toLowerCase()) : 'Back to all parts'}</a>
       </div>
     </div>
+    ${linksHtml}
+    ${relHtml}
     <footer>
       <strong>German Expert</strong> — authorized auto spare parts distributor, Sharjah.
       Genuine and OEM-quality parts for Mercedes-Benz, BMW, Audi, Volkswagen, Porsche, Jaguar, Range Rover and Toyota.
@@ -451,16 +484,20 @@ function renderSitemap(products, landing) {
   // lastmod: they only change when the vehicle tree or catalog does.
   for (const pg of (landing || [])) {
     if (pg.noindex) continue;   // noindex pages stay out of the sitemap
+    // lastmod = the day the page's generated HTML last changed (pg.lastmod, from the manifest hash).
     urls.push(
-      `  <url>\n    <loc>${SITE_BASE}${pg.loc || pg.rel}</loc>\n    <changefreq>${pg.changefreq}</changefreq>\n    <priority>${pg.priority}</priority>\n  </url>`
+      `  <url>\n    <loc>${SITE_BASE}${pg.loc || pg.rel}</loc>\n${pg.lastmod ? `    <lastmod>${pg.lastmod}</lastmod>\n` : ''}    <changefreq>${pg.changefreq}</changefreq>\n    <priority>${pg.priority}</priority>\n  </url>`
     );
   }
   for (const p of products) {
+    // Image sitemap: the product photo (hosted in Supabase Storage) helps Google Images find it.
+    const img = isHttp(p.image)
+      ? `\n    <image:image>\n      <image:loc>${esc(p.image)}</image:loc>\n      <image:title>${esc(clip(p.name, 100))}</image:title>\n    </image:image>` : '';
     urls.push(
-      `  <url>\n    <loc>${p.url}</loc>\n    <lastmod>${p.lastmod || TODAY}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`
+      `  <url>\n    <loc>${p.url}</loc>\n    <lastmod>${p.lastmod || TODAY}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>${img}\n  </url>`
     );
   }
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join('\n')}\n</urlset>\n`;
 }
 
 // ── Main ─────────────────────────────────────────────────────────────────────
@@ -576,11 +613,22 @@ async function main() {
     try { fs.rmSync(path.join(OUT_BASE, c.slug), { recursive: true, force: true }); } catch (_) {}
   }
   fs.mkdirSync(OUT_DIR, { recursive: true });
+  // Related parts for the internal-link block on each product page: same category, parts that
+  // share a make first, then the same brand, then the nearest ids (deterministic, 6 per page).
+  const byCat = {};
+  for (const p of built) (byCat[p.category] = byCat[p.category] || []).push(p);
+  const relatedFor = (p) => {
+    const shares = (q) => (q.makes || []).some((s) => (p.makes || []).indexOf(s) !== -1) ? 1 : 0;
+    return (byCat[p.category] || []).filter((q) => q !== p)
+      .map((q) => ({ q, s: shares(q) * 2 + ((q.brand && q.brand === p.brand) ? 1 : 0) }))
+      .sort((a, b) => b.s - a.s || Math.abs(a.q.id - p.id) - Math.abs(b.q.id - p.id))
+      .slice(0, 6).map((x) => x.q);
+  };
   for (const p of built) {
     // The public URL has no extension (/brakes/<slug>); GitHub Pages serves <slug>.html for it.
     const file = path.join(OUT_BASE, p.href + (p.href.indexOf('product/') === 0 ? '' : '.html'));
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, renderPage(p));
+    fs.writeFileSync(file, renderPage(p, relatedFor(p)));
     if (p.href.indexOf('product/') !== 0) fs.writeFileSync(path.join(OUT_DIR, p.slug + '.html'), renderRedirect(p.url));
   }
   // Landing pages: wipe + rewrite make/ and category/ the same way as product/.
@@ -588,9 +636,18 @@ async function main() {
   const waM = cfgSrc.match(/const\s+SHOP_WA\s*=\s*'(\d+)'/);
   if (!waM) throw new Error('Could not read SHOP_WA from code/js/01-config-data.js');
   const landing = buildLandingPages({ SITE_BASE, products: built, wa: waM[1], esc, clip, slugify });
-  for (const d of ['make', 'category']) {
+  for (const d of ['make', 'category', 'ar', 'guides']) {
     try { fs.rmSync(path.join(OUT_BASE, d), { recursive: true, force: true }); } catch (_) {}
     fs.mkdirSync(path.join(OUT_BASE, d), { recursive: true });
+  }
+  // Landing-page lastmod: reuse the previous date when the page's HTML hash is unchanged,
+  // otherwise today (same honesty rule as products). Stored in the manifest as "page:<rel>".
+  for (const pg of landing) {
+    const key = 'page:' + pg.rel;
+    const h = crypto.createHash('sha1').update(pg.html).digest('hex');
+    const prev = prevManifest[key];
+    pg.lastmod = (prev && prev.hash === h && /^\d{4}-\d{2}-\d{2}$/.test(prev.lastmod || '')) ? prev.lastmod : TODAY;
+    nextManifest[key] = { hash: h, lastmod: pg.lastmod };
   }
   for (const pg of landing) {
     const file = path.join(OUT_BASE, pg.rel);
