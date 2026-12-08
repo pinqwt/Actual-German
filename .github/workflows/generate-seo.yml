@@ -15,6 +15,17 @@ on:
       - 'product/**'
       - 'make/**'
       - 'category/**'
+      - 'engine/**'
+      - 'brakes/**'
+      - 'suspension/**'
+      - 'filters/**'
+      - 'electrical/**'
+      - 'cooling/**'
+      - 'oils-fluids/**'
+      - 'transmission/**'
+      - 'exhaust/**'
+      - 'body-lights/**'
+      - 'accessories/**'
       - 'sitemap.xml'
   schedule:
     - cron: '17 3 * * *'   # daily at 03:17 UTC
@@ -48,7 +59,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # product/ may not exist yet while the catalog is empty
-          for p in product make category sitemap.xml sitemap-manifest.json; do [ -e "$p" ] && git add "$p"; done
+          for p in product make category engine brakes suspension filters electrical cooling oils-fluids transmission exhaust body-lights accessories sitemap.xml sitemap-manifest.json; do git add -A -- "$p" 2>/dev/null || true; done
           if git diff --cached --quiet; then
             echo "No SEO changes to commit."
           else

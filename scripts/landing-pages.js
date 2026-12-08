@@ -67,7 +67,9 @@ module.exports = function buildLandingPages(ctx) {
   const makeUrl = (m) => SITE_BASE + 'make/' + m.slug + '.html';
   const modelSlug = (m, md) => m.slug + '-' + slugify(md.name);
   const modelUrl = (m, md) => SITE_BASE + 'make/' + modelSlug(m, md) + '.html';
-  const catUrl = (c) => SITE_BASE + 'category/' + c.slug + '.html';
+  // Category pages live at /<slug>/ (owner 2026-12-08: germanxpert.com/<category>/<product>);
+  // the old /category/<slug>.html files are redirect stubs written by generate-product-pages.js.
+  const catUrl = (c) => SITE_BASE + c.slug + '/';
 
   const fitsMake = (p, m) => (p.makes || []).indexOf(m.fitSlug || m.slug) !== -1;
   // iTrust first, then Febi, then the rest (owner 2026-12-06); the storefront
@@ -82,7 +84,25 @@ module.exports = function buildLandingPages(ctx) {
     if (!list.length) return '';
     list = list.slice().sort((a, b) => brandRank(a) - brandRank(b));
     return `<section class="blk"><h2>${esc(heading)}</h2><ul class="plist">${list.slice(0, 24).map((p) =>
-      `<li><a href="../product/${esc(p.slug)}.html">${esc(p.name)}</a><span>${esc(p.sku)}</span></li>`).join('')}</ul></section>`;
+      `<li><a href="../${esc(p.href)}">${esc(p.name)}</a><span>${esc(p.sku)}</span></li>`).join('')}</ul></section>`;
+  };
+  // Category page: every product as a photo card (p.href = path from the site root, set by
+  // the generator), with a small search box. Same iTrust -> Febi -> rest order as the storefront.
+  const productGrid = (list, c) => {
+    if (!list.length) return '';
+    list = list.slice().sort((a, b) => brandRank(a) - brandRank(b));
+    const items = list.map((p) => {
+      const brand = p.brand && p.brand !== 'Generic' ? p.brand : '';
+      const img = /^https?:\/\//.test(p.image || '')
+        ? `<img src="${esc(p.image)}" alt="" width="160" height="160" loading="lazy" decoding="async" />` : '<span class="noimg"></span>';
+      return `<li data-t="${esc((p.name + ' ' + brand + ' ' + p.sku).toLowerCase())}"><a href="../${esc(p.href)}">${img}` +
+        (brand ? `<em>${esc(brand)}</em>` : '') + `<b>${esc(p.name)}</b><small>${esc(p.sku)}</small></a></li>`;
+    }).join('');
+    return `<section class="blk"><h2>${esc(c.label)} in our catalogue <span class="cnt" id="cnt">${list.length}</span></h2>
+<input class="fil" id="fil" type="search" placeholder="Search ${esc(c.label.toLowerCase())} by name or part number" aria-label="Search this category" autocomplete="off" />
+<ul class="pgrid" id="pg">${items}</ul>
+<p id="none" hidden>Nothing matches. Message us on WhatsApp and we will find it for you.</p>
+<script>(function(){var i=document.getElementById('fil'),l=document.querySelectorAll('#pg li'),n=document.getElementById('cnt'),z=document.getElementById('none');i.addEventListener('input',function(){var q=i.value.toLowerCase().trim().split(/\\s+/).filter(Boolean),c=0;l.forEach(function(li){var t=li.getAttribute('data-t'),ok=q.every(function(w){return t.indexOf(w)>-1});li.hidden=!ok;if(ok)c++});n.textContent=c;z.hidden=c>0})})();</script></section>`;
   };
 
   function shell(o) {
@@ -142,6 +162,16 @@ module.exports = function buildLandingPages(ctx) {
     .chips li a:hover{border-color:var(--red);color:var(--red)}
     .plist{list-style:none;margin:0;padding:0}.plist li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #f0f0f0}
     .plist a{color:var(--ink);font-weight:600;text-decoration:none}.plist span{color:var(--mut);font-size:13px}
+    .fil{width:100%;box-sizing:border-box;padding:11px 14px;font-size:15px;border:1px solid var(--line);border-radius:8px;margin:0 0 14px}
+    .pgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+    .pgrid li[hidden]{display:none}
+    .pgrid a{display:flex;flex-direction:column;gap:3px;height:100%;box-sizing:border-box;padding:10px;background:#fff;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--ink)}
+    .pgrid a:hover{border-color:var(--red)}
+    .pgrid img,.pgrid .noimg{width:100%;aspect-ratio:1;object-fit:contain;background:#fafafa;border-radius:6px;display:block}
+    .pgrid em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--red);text-transform:uppercase}
+    .pgrid b{font-size:13px;line-height:1.35}
+    .pgrid small{font-size:12px;color:var(--mut)}
+    .cnt{font-size:14px;color:var(--mut);font-weight:600}
     .btn{display:inline-block;background:var(--red);color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px;margin:4px 8px 4px 0}
     .btn.alt{background:#16191f}
     details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:700}
@@ -175,7 +205,7 @@ ${o.faq.map((f) => `      <details><summary>${esc(f[0])}</summary><p>${esc(f[1])
   // Only categories that actually hold products get a page or a link: the empty
   // ones (accessories, exhaust...) used to rank in Google ahead of the homepage.
   const liveCats = CATEGORIES.filter((c) => products.some((p) => p.category === c.slug));
-  const catLinks = (rel) => liveCats.map((c) => `<li><a href="${rel}category/${c.slug}.html">${esc(c.label)}</a></li>`).join('');
+  const catLinks = (rel) => liveCats.map((c) => `<li><a href="${rel}${c.slug}/">${esc(c.label)}</a></li>`).join('');
   const faqCommon = (what) => [
     ['How do I make sure I get the right part for my ' + what + '?',
       'Send us your chassis (VIN) number or a photo of the old part on WhatsApp at +971 52 536 4791 and we will match the exact part number for your ' + what + ' before you buy.'],
@@ -251,7 +281,7 @@ ${o.faq.map((f) => `      <details><summary>${esc(f[0])}</summary><p>${esc(f[1])
     const items = catItems(c);
     const list = products.filter((p) => p.category === c.slug);
     pages.push({
-      rel: 'category/' + c.slug + '.html', priority: '0.7', changefreq: 'weekly',
+      rel: c.slug + '/index.html', loc: c.slug + '/', catSlug: c.slug, priority: '0.7', changefreq: 'weekly',
       html: shell({
         url: catUrl(c),
         title: clip(`${c.label} Sharjah | German Expert`, 65),
@@ -264,7 +294,7 @@ ${o.faq.map((f) => `      <details><summary>${esc(f[0])}</summary><p>${esc(f[1])
         crumbs: [home, [c.label, catUrl(c)]],
         faq: faqCommon('car'),
         body: (items.length ? `<section class="blk"><h2>What we supply</h2><ul class="chips">${items.map((i) => `<li><span>${esc(i)}</span></li>`).join('')}</ul></section>` : '') +
-          productList(list, `${c.label} in our catalogue`) +
+          productGrid(list, c) +
           `<section class="blk"><h2>Shop by car make</h2><ul class="chips">${makes.map((m) => `<li><a href="../make/${m.slug}.html">${esc(m.label)}</a></li>`).join('')}</ul></section>`
       })
     });

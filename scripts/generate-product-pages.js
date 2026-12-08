@@ -7,7 +7,8 @@
  * WHY: the storefront (index.html) renders every product client-side from
  * Supabase, so no individual product has a crawlable URL and Google cannot
  * surface individual products. This script pre-renders one real, static HTML
- * page per product into /product/<slug>.html — each with its own <title>,
+ * page per product into /<category>/<slug>.html (public URL /<category>/<slug>;
+ * /product/<slug>.html is now a redirect stub) — each with its own <title>,
  * meta description, canonical, Open Graph / Twitter tags and JSON-LD Product
  * schema visible in the initial HTML (no JS required) — and rebuilds
  * sitemap.xml so Google can discover them all.
@@ -242,9 +243,11 @@ function markDuplicateTitles(products) {
 
 // ── Page template ───────────────────────────────────────────────────────────
 function renderPage(p) {
-  const url = SITE_BASE + 'product/' + p.slug + '.html';
+  const url = p.url;   // https://germanxpert.com/<category>/<slug>  (set in main())
   const brandTxt = (p.brand && p.brand !== 'Generic') ? p.brand : '';
-  const catTxt = (p.category || '').replace(/-/g, ' ');
+  const catDef = buildLandingPages.CATEGORIES.find((c) => c.slug === p.category);
+  const catTxt = catDef ? catDef.label : (p.category || '').replace(/-/g, ' ');
+  const catUrl = catDef ? SITE_BASE + catDef.slug + '/' : null;
   const titleName = brandTxt ? p.name + ' — ' + brandTxt : p.name;
   // Products whose name/brand collapse to an identical title (size/pack variants
   // listed as separate products) get their SKU appended — see markDuplicateTitles().
@@ -290,10 +293,10 @@ function renderPage(p) {
   const breadcrumb = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_BASE },
-      { '@type': 'ListItem', position: 2, name: p.name, item: url }
-    ]
+    itemListElement: [{ name: 'Home', item: SITE_BASE }]
+      .concat(catUrl ? [{ name: catTxt, item: catUrl }] : [])
+      .concat([{ name: p.name, item: url }])
+      .map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.item }))
   };
   const jsonld = (o) => JSON.stringify(o, (k, v) => v === undefined ? undefined : v);
 
@@ -378,7 +381,7 @@ function renderPage(p) {
     <a href="../"><img src="../logo.jpg" alt="German Expert" style="height:44px;border-radius:50%" /></a>
   </header>
   <main>
-    <nav class="crumb"><a href="../">Home</a> &rsaquo; ${esc(catTxt || 'Products')} &rsaquo; ${esc(clip(p.name, 40))}</nav>
+    <nav class="crumb"><a href="../">Home</a> &rsaquo; ${catUrl ? `<a href="./">${esc(catTxt)}</a>` : esc(catTxt || 'Products')} &rsaquo; ${esc(clip(p.name, 40))}</nav>
     <div class="p-wrap">
       ${imgHtml}
       <div class="p-info">
@@ -389,7 +392,7 @@ function renderPage(p) {
         ${variantsHtml}
         ${p.desc ? `<div class="p-desc">${esc(p.desc)}</div>` : ''}
         <a class="p-btn" rel="nofollow" href="../?q=${encodeURIComponent(p.name)}">View in store &amp; order &rarr;</a>
-        <a class="p-back" href="../">&larr; Back to all parts</a>
+        <a class="p-back" href="${catUrl ? './' : '../'}">&larr; ${catUrl ? 'All ' + esc(catTxt.toLowerCase()) : 'Back to all parts'}</a>
       </div>
     </div>
     <footer>
@@ -399,6 +402,24 @@ function renderPage(p) {
     </footer>
   </main>
 </body>
+</html>
+`;
+}
+
+// Tiny page for an address that moved: canonical + instant meta refresh + JS, so
+// browsers and Google both follow it (GitHub Pages cannot send a real 301).
+function renderRedirect(to) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>German Expert</title>
+  <link rel="canonical" href="${esc(to)}" />
+  <meta http-equiv="refresh" content="0; url=${esc(to)}" />
+  <script>location.replace(${JSON.stringify(to)});</script>
+</head>
+<body><p>This page has moved to <a href="${esc(to)}">${esc(to)}</a>.</p></body>
 </html>
 `;
 }
@@ -431,12 +452,12 @@ function renderSitemap(products, landing) {
   for (const pg of (landing || [])) {
     if (pg.noindex) continue;   // noindex pages stay out of the sitemap
     urls.push(
-      `  <url>\n    <loc>${SITE_BASE}${pg.rel}</loc>\n    <changefreq>${pg.changefreq}</changefreq>\n    <priority>${pg.priority}</priority>\n  </url>`
+      `  <url>\n    <loc>${SITE_BASE}${pg.loc || pg.rel}</loc>\n    <changefreq>${pg.changefreq}</changefreq>\n    <priority>${pg.priority}</priority>\n  </url>`
     );
   }
   for (const p of products) {
     urls.push(
-      `  <url>\n    <loc>${SITE_BASE}product/${p.slug}.html</loc>\n    <lastmod>${p.lastmod || TODAY}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`
+      `  <url>\n    <loc>${p.url}</loc>\n    <lastmod>${p.lastmod || TODAY}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`
     );
   }
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
@@ -501,6 +522,15 @@ async function main() {
 
   built.sort((a, b) => a.id - b.id);
 
+  // URL scheme (owner 2026-12-08): /<category>/<slug>, e.g. germanxpert.com/brakes/<product>.
+  // The old /product/<slug>.html files stay as redirect stubs so links Google already
+  // has keep working. A product whose category has no folder keeps the old location.
+  const KNOWN_CATS = new Set(buildLandingPages.CATEGORIES.map((c) => c.slug));
+  for (const p of built) {
+    p.href = KNOWN_CATS.has(p.category) ? p.category + '/' + p.slug : 'product/' + p.slug + '.html';
+    p.url = SITE_BASE + p.href;
+  }
+
   // Empty-data guard. If loadData silently returned [] (RLS flip, outage
   // serving an empty 200, bad fixture), bail BEFORE rmSync so the previous
   // sitemap and product pages stay intact. Without this, one flaky run
@@ -542,9 +572,16 @@ async function main() {
   // we just overwrite in place — CI runs on a normal FS where this succeeds.
   markDuplicateTitles(built);
   try { fs.rmSync(OUT_DIR, { recursive: true, force: true }); } catch (_) {}
+  for (const c of buildLandingPages.CATEGORIES) {
+    try { fs.rmSync(path.join(OUT_BASE, c.slug), { recursive: true, force: true }); } catch (_) {}
+  }
   fs.mkdirSync(OUT_DIR, { recursive: true });
   for (const p of built) {
-    fs.writeFileSync(path.join(OUT_DIR, p.slug + '.html'), renderPage(p));
+    // The public URL has no extension (/brakes/<slug>); GitHub Pages serves <slug>.html for it.
+    const file = path.join(OUT_BASE, p.href + (p.href.indexOf('product/') === 0 ? '' : '.html'));
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, renderPage(p));
+    if (p.href.indexOf('product/') !== 0) fs.writeFileSync(path.join(OUT_DIR, p.slug + '.html'), renderRedirect(p.url));
   }
   // Landing pages: wipe + rewrite make/ and category/ the same way as product/.
   const cfgSrc = fs.readFileSync(path.join(ROOT, 'code', 'js', '01-config-data.js'), 'utf8');
@@ -555,7 +592,13 @@ async function main() {
     try { fs.rmSync(path.join(OUT_BASE, d), { recursive: true, force: true }); } catch (_) {}
     fs.mkdirSync(path.join(OUT_BASE, d), { recursive: true });
   }
-  for (const pg of landing) fs.writeFileSync(path.join(OUT_BASE, pg.rel), pg.html);
+  for (const pg of landing) {
+    const file = path.join(OUT_BASE, pg.rel);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, pg.html);
+    // The old /category/<slug>.html address becomes a redirect to /<slug>/.
+    if (pg.catSlug) fs.writeFileSync(path.join(OUT_BASE, 'category', pg.catSlug + '.html'), renderRedirect(SITE_BASE + pg.catSlug + '/'));
+  }
   fs.writeFileSync(path.join(OUT_BASE, 'sitemap.xml'), renderSitemap(built, landing));
   fs.writeFileSync(MANIFEST_PATH, JSON.stringify(nextManifest, null, 2) + '\n');
 

@@ -126,6 +126,24 @@ function seoSlugify(s) {
 function productSlug(p) {
   return (seoSlugify(p.name) || 'product') + '-' + p.id;
 }
+// Real addresses (owner 2026-12-08): categories are /<category>/ and products are
+// /<category>/<slug>, written by scripts/generate-product-pages.js. SEO_CATS must list the
+// same slugs as CATEGORIES in scripts/landing-pages.js; a product whose category has no
+// folder falls back to the old /product/<slug>.html file, exactly like the generator.
+var SEO_CATS = ['engine', 'brakes', 'suspension', 'filters', 'electrical', 'cooling', 'oils-fluids', 'transmission', 'exhaust', 'body-lights', 'accessories'];
+function productUrl(p) {
+  var c = String(p.category || '').toLowerCase().replace(/[\s_]+/g, '-');
+  return SEO_CATS.indexOf(c) !== -1 ? c + '/' + productSlug(p) : 'product/' + productSlug(p) + '.html';
+}
+// Category tiles and hero plates open the category's own page. Only categories that hold
+// products have a page, so anything else (admin-made categories, empty ones) keeps the
+// in-page filter.
+function openCategory(cat) {
+  var has = false;
+  try { has = getAllProducts().some(function(p) { return String(p.category || '').toLowerCase().replace(/[\s_]+/g, '-') === cat; }); } catch (e) {}
+  if (has && SEO_CATS.indexOf(cat) !== -1) { window.location.href = cat + '/'; return; }
+  filterProducts(cat);
+}
 
 // ── CATEGORY RENAMES (from admin's category editor) ────────────────────────
 // Patches the static category pill/tile text already in the page instead of
@@ -1333,7 +1351,7 @@ function _productCardHTML(p) {
           <p>${pDesc}</p>
           <!-- Kept in the DOM (visually hidden, not removed) so Google can still
                discover/crawl the per-product SEO pages via this internal link. -->
-          <a class="pc-details" href="product/${productSlug(p)}.html" onclick="event.stopPropagation()" style="display:none;font-size:11px;font-weight:700;color:var(--orange);text-decoration:none;margin:2px 0 6px">${isAr ? 'عرض التفاصيل ←' : 'View details →'}</a>
+          <a class="pc-details" href="${productUrl(p)}" onclick="event.stopPropagation()" style="display:none;font-size:11px;font-weight:700;color:var(--orange);text-decoration:none;margin:2px 0 6px">${isAr ? 'عرض التفاصيل ←' : 'View details →'}</a>
           ${(getVariants(p.id).length) ? `
           <select class="card-variant-sel" id="cardVarSel${p.id}" onclick="event.stopPropagation()" onchange="event.stopPropagation();cardVariantChange(${p.id},this)">
             ${getVariants(p.id).map((v, i) => `<option value="${i}">${v.label}${(hasVisiblePrice(p) && v.price > 0 && v.price !== p.price) ? ' — ' + fmtPrice(v.price) : ''}</option>`).join('')}
@@ -1392,7 +1410,7 @@ function _renderSeoProductLinks() {
   const all = getAllProducts();
   if (!all || !all.length) return;
   box.innerHTML = all.map(function(p) {
-    return '<a href="product/' + productSlug(p) + '.html">' +
+    return '<a href="' + productUrl(p) + '">' +
            String(p.name || '').replace(/</g, '&lt;') + '</a>';
   }).join('');
 }
