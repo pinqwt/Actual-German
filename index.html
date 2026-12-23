@@ -114,36 +114,20 @@
     var v = '';
     try { v = localStorage.getItem('expert_asset_v') || ''; } catch(e) {}
     v = /^[0-9]+$/.test(v) ? v : '202608170500';
-    // 12-services sits BEFORE 11-ui-polish deliberately: the polish layer has
-    // to load last (see code/css/11-ui-polish.css), so load order here is not
-    // file-number order.
-    ['01-base','02-sections','03-cart-features-contact','04-footer','05-responsive','06-lang-rtl','07-modals','08-account-auth','09-widgets','12-services','11-ui-polish','20-redesign','30-v3','40-special','50-carview'].forEach(function(f) {
-      var l = document.createElement('link');
-      l.rel = 'stylesheet';
-      // Script-inserted stylesheets are NOT render-blocking by default, so the browser painted the
-      // page UNSTYLED, then reflowed when the CSS landed (Lighthouse layout shift 1.7 on desktop).
-      // blocking="render" holds first paint until they are in, like parser-inserted <link>s.
-      l.setAttribute('blocking', 'render');
-      l.href = 'code/css/' + f + '.css?v=' + v;
-      document.head.appendChild(l);
-    });
+    // One merged file (2026-12-23): 15 separate render-blocking files delayed the first
+    // paint. Edit the numbered files, then run `node scripts/build-css.js`.
+    var l = document.createElement('link');
+    l.rel = 'stylesheet';
+    // Script-inserted stylesheets are NOT render-blocking by default, so the browser painted the
+    // page UNSTYLED, then reflowed when the CSS landed (Lighthouse layout shift 1.7 on desktop).
+    // blocking="render" holds first paint until it is in, like a parser-inserted <link>.
+    l.setAttribute('blocking', 'render');
+    l.href = 'code/css/all.css?v=' + v;
+    document.head.appendChild(l);
   })();
   </script>
   <noscript>
-    <link rel="stylesheet" href="code/css/01-base.css" />
-    <link rel="stylesheet" href="code/css/02-sections.css" />
-    <link rel="stylesheet" href="code/css/03-cart-features-contact.css" />
-    <link rel="stylesheet" href="code/css/04-footer.css" />
-    <link rel="stylesheet" href="code/css/05-responsive.css" />
-    <link rel="stylesheet" href="code/css/06-lang-rtl.css" />
-    <link rel="stylesheet" href="code/css/07-modals.css" />
-    <link rel="stylesheet" href="code/css/08-account-auth.css" />
-    <link rel="stylesheet" href="code/css/09-widgets.css" />
-    <link rel="stylesheet" href="code/css/12-services.css" />
-    <link rel="stylesheet" href="code/css/11-ui-polish.css" />
-    <link rel="stylesheet" href="code/css/20-redesign.css" />
-    <link rel="stylesheet" href="code/css/30-v3.css" />
-    <link rel="stylesheet" href="code/css/40-special.css" />
+    <link rel="stylesheet" href="code/css/all.css" />
   </noscript>
   <!-- Opens the connection to these origins early (DNS + TLS), in parallel
        with everything else, instead of waiting until the stylesheet
@@ -247,7 +231,7 @@
     // long those images took instead of just covering the brief moment
     // before the page itself is actually ready.
     // 2026-12-07 (owner: "the website should directly load"): no minimum wait any
-    // more. The cover goes the moment the main stylesheet (30-v3.css, the look) has
+    // more. The cover goes the moment the stylesheet (all.css) has
     // loaded, so the visitor never sees a spinner or the unstyled page; 1.2s is the
     // cap if that file is slow or blocked.
     var MAX_MS = 1200, done = false;
@@ -257,7 +241,7 @@
       if (el) el.classList.add('hide');
     }
     function watch() {
-      var l = document.querySelector('link[href*="30-v3.css"]');
+      var l = document.querySelector('link[href*="all.css"]');
       if (!l || l.sheet) return hide();
       l.addEventListener('load', hide, { once: true });
       l.addEventListener('error', hide, { once: true });

@@ -86,6 +86,10 @@ The hero now carries a **rotating ring of eight spare parts around each car**, e
 
 ## 4) Changes made
 
+### Faster first paint (2026-12-23)
+
+The 15 render-blocking stylesheets are merged into `code/css/all.css` (`node scripts/build-css.js`, run after every CSS edit). Local A/B on a simulated phone: first paint 2.14s -> 1.62s. Not done: Font Awesome subset (~270KB of icon fonts), lighter favicon/logo on category and product pages.
+
 ### Redesign preview — `v2.html` (2026-11-17)
 
 Owner asked for a full redesign. It is built as a **separate preview page**, so the live `index.html` is untouched: `v2.html` (noindex) + `code/css/20-redesign.css` (every rule scoped under `body.rd`, loaded last) + `code/js/10-redesign.js` (finder, makes band, phone action bar). Neither new file is loaded by `index.html`. `v2.html` was assembled once from `index.html` (same `<head>`, preloader, every modal and the script loader), so **it does not pick up later edits to `index.html`**; edit it directly.
