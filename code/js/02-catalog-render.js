@@ -1080,6 +1080,59 @@ function _sortProducts(list, mode) {
   return list;
 }
 
+// ── HOMEPAGE MIX (owner 2026-12-27) ──────────────────────────────────────
+// iTrust first, shuffled on every visit, suspension + brake discs/pads ahead
+// of everything else (most of the business), and no two of the same KIND of
+// part within one row. When iTrust runs out of different kinds for a row, other
+// brands fill it (Febi before the rest); only when nothing different is left may
+// a kind appear twice.
+const _PART_TYPES = [
+  [/brake ?pad|pad set/, 'brake-pad'], [/brake ?dis[ck]|rotor/, 'brake-disc'], [/sensor/, 'sensor'],
+  [/bush/, 'bush'], [/shock ?mount|strut mount/, 'shock-mount'], [/air (spring|suspension)/, 'air-spring'],
+  [/shock/, 'shock'], [/(stabili[sz]er|sway).*link|link rod/, 'link'], [/wheel (bearing|hub)/, 'wheel-bearing'],
+  [/\barm\b|wishbone|strut rod/, 'arm'], [/compressor/, 'compressor'], [/torsion|stabili[sz]er/, 'bar'],
+  [/water pump/, 'water-pump'], [/ignition coil/, 'coil'], [/spark ?plug/, 'spark-plug'], [/air scoop/, 'air-scoop'],
+  [/filter/, 'filter'], [/mount/, 'mount'], [/tensioner|pulley/, 'tensioner'], [/belt/, 'belt'],
+  [/gasket|seal/, 'gasket'], [/radiator/, 'radiator'], [/condenser/, 'condenser'], [/thermostat/, 'thermostat'],
+  [/blower|\bfan\b/, 'fan'], [/hose|pipe/, 'hose'], [/pump/, 'pump']
+];
+function _partType(p) {
+  const n = String(p.name || '').toLowerCase();
+  const hit = _PART_TYPES.find(t => t[0].test(n));
+  return hit ? hit[1] : (p.category || 'other');
+}
+const _mixKeys = {};   // one random number per product per page load, so re-renders do not reshuffle
+function mixProducts(list, rowSize) {
+  const brand = p => {
+    // A few parts are filed as iTrust but still say Febi in the title.
+    const b = /febi/i.test(p.name) ? 'febi' : String(p.brand || '').toLowerCase().replace(/[^a-z]/g, '');
+    return (b === 'itrust' || b === 'itruts' || b === 'trust') ? 0 : (b.indexOf('febi') === 0 ? 1 : 2);
+  };
+  let queue = list.map(p => {
+    const type = _partType(p);
+    const main = p.category === 'suspension' || type === 'brake-disc' || type === 'brake-pad';
+    if (_mixKeys[p.id] === undefined) _mixKeys[p.id] = Math.random();
+    return { p: p, type: type, rank: brand(p) * 2 + (main ? 0 : 1), key: _mixKeys[p.id] };
+  }).sort((a, b) => (a.rank - b.rank) || (a.key - b.key));
+  const out = [], recent = [];
+  while (queue.length) {
+    let i = queue.findIndex(x => recent.indexOf(x.type) === -1);
+    if (i === -1) i = 0;
+    const x = queue.splice(i, 1)[0];
+    out.push(x.p);
+    recent.push(x.type);
+    if (recent.length >= rowSize) recent.shift();
+  }
+  return out;
+}
+// Cards per row right now. At least 4, so two-column phones do not show the
+// same kind again on the very next row.
+function _gridRowSize() {
+  const grid = document.getElementById('productsGrid');
+  const cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 0;
+  return Math.max(cols, 4);
+}
+
 function _filterProductsBy(query) {
   return getAllProducts().filter(p => {
     const matchCat    = activeFilter === 'all' || p.category === activeFilter || getMultiCats(p.id).includes(activeFilter);
@@ -1179,8 +1232,10 @@ function renderProducts(preserveShown) {
     return;
   }
   empty.style.display = 'none';
-  if (currentSort === 'recommended') {
-    // Owner (2026-12-06): in every category / make / search the iTrust parts
+  if (currentSort === 'recommended' && !query) {
+    filtered = mixProducts(filtered, _gridRowSize());
+  } else if (currentSort === 'recommended') {
+    // Searches keep a fixed order. Owner (2026-12-06): in every category / make / search the iTrust parts
     // come first, then Febi, then everything else. Brand is the primary key;
     // the badge order below only orders products WITHIN a brand tier (Array
     // sort is stable, so the catalogue's own order is kept otherwise).

@@ -119,8 +119,7 @@
 // Hero side reels (owner 2026-12-06: "make couple products rotate vertically on both
 // sides continuously"). Two columns of real catalogue products, one drifting up on
 // the left, one drifting down on the right, built once the catalogue has loaded.
-// iTrust first, then Febi (same order as the catalogue grid), one category at a time
-// so the columns are not eight brake discs in a row. Wide screens only (the CSS
+// Same mix as the catalogue grid (mixProducts in 02-catalog-render.js). Wide screens only (the CSS
 // hides them below 1200px); a tap opens the product. Clones are aria-hidden.
 (function v3SideReels() {
   var scene = document.querySelector('.v3-stick');
@@ -129,10 +128,6 @@
   // SPEED 2026-12-07: the CSS hides the columns below 1200px, but they were still built there
   // (32 items, 32 image requests). Do not build what cannot be seen.
   if (window.matchMedia && !matchMedia('(min-width: 1200px)').matches) return;
-  function rank(p) {
-    var b = String(p.brand || '').toLowerCase().replace(/[^a-z]/g, '');
-    return (b === 'itrust' || b === 'trust') ? 0 : (b.indexOf('febi') === 0 ? 1 : 2);
-  }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function pick() {
     if (typeof getAllProducts !== 'function' || typeof productPhoto !== 'function') return null;
@@ -140,17 +135,7 @@
     try { all = getAllProducts(); } catch (e) { return null; }
     all = all.filter(function (p) { return p && p.id && productPhoto(p); });
     if (all.length < 16) return null;
-    var byCat = {}, order = [];
-    all.sort(function (a, b) { return rank(a) - rank(b); }).forEach(function (p) {
-      var k = p.category || 'x';
-      if (!byCat[k]) { byCat[k] = []; order.push(k); }
-      byCat[k].push(p);
-    });
-    var out = [], i = 0;
-    while (out.length < 16 && i < 40) {
-      order.forEach(function (k) { if (out.length < 16 && byCat[k][i]) out.push(byCat[k][i]); });
-      i++;
-    }
+    var out = mixProducts(all, 8).slice(0, 16);
     return out.length >= 12 ? out : null;
   }
   function item(p, clone) {
