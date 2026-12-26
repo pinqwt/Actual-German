@@ -1199,7 +1199,8 @@ function renderProducts(preserveShown) {
     _gridShown   = 0;
     var _sentEmpty = document.getElementById('gridSentinel');
     if (_sentEmpty) _sentEmpty.style.display = 'none';
-    empty.style.display = 'block';
+    // Still loading: placeholder cards in the grid, not the "empty" message.
+    empty.style.display = window._catalogReady ? 'block' : 'none';
     // The very first render (before the Supabase fetch in loadSBData() has
     // resolved) and any category click made before it resolves both hit
     // this branch with an incomplete catalog — that's "still loading", not
@@ -1207,7 +1208,9 @@ function renderProducts(preserveShown) {
     // flips true once (js/01-config-data.js) and this same function runs
     // again right after, replacing this with the real result.
     if (!window._catalogReady) {
-      empty.innerHTML = '<span class="loading-gear" aria-hidden="true"></span><p>' + (isArU ? 'جارٍ تحميل المنتجات...' : 'Loading products…') + '</p>';
+      const card = '<div class="sk-card" aria-hidden="true"><div class="sk sk-img"></div><div class="sk sk-s"></div>' +
+        '<div class="sk"></div><div class="sk sk-m"></div><div class="sk sk-btn"></div></div>';
+      grid.innerHTML = '<span class="visually-hidden" role="status">' + (isArU ? 'جارٍ تحميل المنتجات...' : 'Loading products…') + '</span>' + card.repeat(8);
       return;
     }
     // Distinct from "still loading" and "genuinely no matches" — the

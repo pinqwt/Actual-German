@@ -346,3 +346,14 @@
   #brandBanners .bb-brand img[alt="iTrust"] { max-height: 52px; }
   #brandBanners .bb-brand:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
 }
+
+/* Skeleton cards while the catalogue loads (renderProducts). Fades only, so
+   it stays cheap on slow phones. */
+.sk-card { display: flex; flex-direction: column; gap: 10px; padding: 12px; background: #e9ebee; border-radius: 3px; }
+.sk { height: 14px; border-radius: 3px; background: #cfd3d8; animation: skPulse 1.2s ease-in-out infinite alternate; }
+.sk-img { height: auto; aspect-ratio: 1; }
+.sk-s { width: 35%; height: 10px; }
+.sk-m { width: 65%; }
+.sk-btn { height: 34px; margin-top: 6px; }
+@keyframes skPulse { to { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
